@@ -1,7 +1,7 @@
 {
   "name": "zero-browser",
-  "version": "0.2.0",
-  "description": "A ZERO LABS Chromium-powered desktop browser with 23 search providers, WireGuard and proxy controls",
+  "version": "0.3.0",
+  "description": "ZERO LABS Chromium-powered desktop browser with 36 search providers, private tabs, history and WireGuard",
   "productName": "ZERO BROWSER",
   "main": "main.js",
   "author": "ZERO LABS",
@@ -27,7 +27,10 @@
       "src/**/*",
       "README.md",
       "LICENSE",
-      "package.json"
+      "package.json",
+      "src/newtab.html",
+      "src/newtab.css",
+      "src/newtab.js"
     ],
     "artifactName": "ZERO-BROWSER-${version}-${os}-${arch}.${ext}",
     "directories": {

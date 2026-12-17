@@ -25,6 +25,8 @@ let browserSession = null;
 let privateSession = null;
 let historyFile = null;
 let historyEntries = [];
+let extensionDirectoryFile = null;
+let extensionDirectories = [];
 const recentlyClosedTabs = [];
 let nextTabId = 1;
 let activeTabId = null;
@@ -67,6 +69,32 @@ function resolveAddress(input) {
   }
 
   return "https://www.google.com/search?q=" + encodeURIComponent(value);
+}
+
+function loadExtensionDirectories() {
+  extensionDirectoryFile = path.join(app.getPath("userData"), "extensions.json");
+  try {
+    const parsed = JSON.parse(fs.readFileSync(extensionDirectoryFile, "utf8"));
+    extensionDirectories = Array.isArray(parsed)
+      ? parsed.filter((item) => typeof item === "string" && fs.existsSync(item) && fs.statSync(item).isDirectory())
+      : [];
+  } catch { extensionDirectories = []; }
+}
+function saveExtensionDirectories() {
+  if (!extensionDirectoryFile) return;
+  try {
+    fs.mkdirSync(path.dirname(extensionDirectoryFile), { recursive: true, mode: 0o700 });
+    fs.writeFileSync(extensionDirectoryFile, JSON.stringify(extensionDirectories, null, 2), { mode: 0o600 });
+  } catch (error) { console.error("Could not save extension list:", error.message); }
+}
+function listBrowserExtensions() {
+  if (!browserSession?.extensions) return [];
+  return browserSession.extensions.getAllExtensions().map((item) => ({
+    id: item.id,
+    name: item.name,
+    version: item.version,
+    path: item.path
+  }));
 }
 
 function loadHistory() {
@@ -566,6 +594,45 @@ ipcMain.handle("browser:stop-find", () => {
   if (tab) tab.view.webContents.stopFindInPage("clearSelection");
   return { ok: true };
 });
+ipcMain.handle("browser:extensions", () => listBrowserExtensions());
+ipcMain.handle("browser:load-extension", async () => {
+  if (!browserSession?.extensions) return { ok: false, message: "Extension support is unavailable." };
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: "Select an unpacked Chromium extension folder",
+    properties: ["openDirectory"]
+  });
+  if (result.canceled || !result.filePaths[0]) return { ok: false, cancelled: true };
+  const selectedPath = path.resolve(result.filePaths[0]);
+  if (extensionDirectories.includes(selectedPath)) {
+    return { ok: false, message: "That extension folder is already registered." };
+  }
+  try {
+    const extension = await browserSession.extensions.loadExtension(selectedPath, { allowFileAccess: false });
+    extensionDirectories.push(selectedPath);
+    saveExtensionDirectories();
+    sendState();
+    return {
+      ok: true,
+      message: extension.name + " loaded.",
+      extension: { id: extension.id, name: extension.name, version: extension.version }
+    };
+  } catch (error) {
+    return { ok: false, message: "Could not load extension: " + error.message };
+  }
+});
+ipcMain.handle("browser:remove-extension", (_event, extensionId) => {
+  try {
+    const id = String(extensionId || "");
+    const extension = browserSession?.extensions?.getExtension(id);
+    if (!extension) return { ok: false, message: "Extension was not found." };
+    browserSession.extensions.removeExtension(id);
+    extensionDirectories = extensionDirectories.filter((item) => path.resolve(item) !== path.resolve(extension.path));
+    saveExtensionDirectories();
+    return { ok: true, message: extension.name + " removed." };
+  } catch (error) {
+    return { ok: false, message: error.message };
+  }
+});
 ipcMain.handle("browser:clear-data", async () => {
   await browserSession.clearCache();
   await browserSession.clearStorageData();
@@ -696,11 +763,19 @@ app.on("login", (event, _webContents, details, authInfo, callback) => {
   }
 });
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
   browserSession = session.fromPartition(APP_PARTITION);
   browserSession.setPermissionRequestHandler((_webContents, _permission, callback) => {
     callback(false);
   });
+  loadExtensionDirectories();
+  for (const extensionPath of extensionDirectories) {
+    try {
+      await browserSession.extensions.loadExtension(extensionPath, { allowFileAccess: false });
+    } catch (error) {
+      console.error("Could not restore browser extension:", extensionPath, error.message);
+    }
+  }
   privateSession = session.fromPartition(PRIVATE_PARTITION);
   privateSession.setPermissionRequestHandler((_webContents, _permission, callback) => callback(false));
   registerDownloadHandler(browserSession);

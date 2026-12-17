@@ -55,7 +55,62 @@ const BUILTIN_SEARCH_ENGINES = [
   { id: "npm", name: "npm", template: "https://www.npmjs.com/search?q=%s", home: "https://www.npmjs.com/", group: "specialty" },
   { id: "gitlab", name: "GitLab", template: "https://gitlab.com/search?search=%s", home: "https://gitlab.com/", group: "specialty" },
   { id: "archive", name: "Internet Archive", template: "https://archive.org/search?query=%s", home: "https://archive.org/", group: "specialty" },
-  { id: "openstreetmap", name: "OpenStreetMap", template: "https://www.openstreetmap.org/search?query=%s", home: "https://www.openstreetmap.org/", group: "specialty" }
+  { id: "openstreetmap", name: "OpenStreetMap", template: "https://www.openstreetmap.org/search?query=%s", home: "https://www.openstreetmap.org/", group: "specialty" },
+  {"id":"google-books","name":"Google Books","template":"https://books.google.com/books?q=%s","home":"https://books.google.com/","group":"specialty"},
+  {"id":"google-maps","name":"Google Maps","template":"https://www.google.com/maps/search/%s","home":"https://maps.google.com/","group":"specialty"},
+  {"id":"google-videos","name":"Google Videos","template":"https://www.google.com/search?tbm=vid&q=%s","home":"https://www.google.com/videohp","group":"specialty"},
+  {"id":"google-patents","name":"Google Patents","template":"https://patents.google.com/?q=%s","home":"https://patents.google.com/","group":"specialty"},
+  {"id":"bing-images","name":"Bing Images","template":"https://www.bing.com/images/search?q=%s","home":"https://www.bing.com/images","group":"specialty"},
+  {"id":"bing-videos","name":"Bing Videos","template":"https://www.bing.com/videos/search?q=%s","home":"https://www.bing.com/videos","group":"specialty"},
+  {"id":"bing-news","name":"Bing News","template":"https://www.bing.com/news/search?q=%s","home":"https://www.bing.com/news","group":"specialty"},
+  {"id":"bing-maps","name":"Bing Maps","template":"https://www.bing.com/maps?q=%s","home":"https://www.bing.com/maps","group":"specialty"},
+  {"id":"ddg-images","name":"DuckDuckGo Images","template":"https://duckduckgo.com/?q=%s&iax=images&ia=images","home":"https://duckduckgo.com/?ia=images","group":"specialty"},
+  {"id":"ddg-videos","name":"DuckDuckGo Videos","template":"https://duckduckgo.com/?q=%s&iax=videos&ia=videos","home":"https://duckduckgo.com/?ia=videos","group":"specialty"},
+  {"id":"ddg-news","name":"DuckDuckGo News","template":"https://duckduckgo.com/?q=%s&iar=news&ia=news","home":"https://duckduckgo.com/?ia=news","group":"specialty"},
+  {"id":"brave-images","name":"Brave Images","template":"https://search.brave.com/images?q=%s","home":"https://search.brave.com/images","group":"specialty"},
+  {"id":"brave-videos","name":"Brave Videos","template":"https://search.brave.com/videos?q=%s","home":"https://search.brave.com/videos","group":"specialty"},
+  {"id":"brave-news","name":"Brave News","template":"https://search.brave.com/news?q=%s","home":"https://search.brave.com/news","group":"specialty"},
+  {"id":"yahoo-images","name":"Yahoo Images","template":"https://images.search.yahoo.com/search/images?p=%s","home":"https://images.search.yahoo.com/","group":"specialty"},
+  {"id":"yahoo-news","name":"Yahoo News","template":"https://news.search.yahoo.com/search?p=%s","home":"https://news.yahoo.com/","group":"specialty"},
+  {"id":"yandex-images","name":"Yandex Images","template":"https://yandex.com/images/search?text=%s","home":"https://yandex.com/images/","group":"specialty"},
+  {"id":"yandex-videos","name":"Yandex Videos","template":"https://yandex.com/video/search?text=%s","home":"https://yandex.com/video/","group":"specialty"},
+  {"id":"yandex-maps","name":"Yandex Maps","template":"https://yandex.com/maps/?text=%s","home":"https://yandex.com/maps/","group":"specialty"},
+  {"id":"baidu-images","name":"Baidu Images","template":"https://image.baidu.com/search/index?tn=baiduimage&word=%s","home":"https://image.baidu.com/","group":"specialty"},
+  {"id":"baidu-news","name":"Baidu News","template":"https://news.baidu.com/ns?word=%s","home":"https://news.baidu.com/","group":"specialty"},
+  {"id":"naver-images","name":"Naver Images","template":"https://search.naver.com/search.naver?where=image&query=%s","home":"https://search.naver.com/","group":"specialty"},
+  {"id":"naver-news","name":"Naver News","template":"https://search.naver.com/search.naver?where=news&query=%s","home":"https://news.naver.com/","group":"specialty"},
+  {"id":"sogou-images","name":"Sogou Images","template":"https://pic.sogou.com/pics?query=%s","home":"https://pic.sogou.com/","group":"specialty"},
+  {"id":"kiddle","name":"Kiddle","template":"https://www.kiddle.co/s.php?q=%s","home":"https://www.kiddle.co/","group":"specialty"},
+  {"id":"wiby","name":"Wiby","template":"https://wiby.me/?q=%s","home":"https://wiby.me/","group":"specialty"},
+  {"id":"marginalia","name":"Marginalia Search","template":"https://search.marginalia.nu/search?query=%s","home":"https://search.marginalia.nu/","group":"specialty"},
+  {"id":"presearch","name":"Presearch","template":"https://presearch.com/search?q=%s","home":"https://presearch.com/","group":"specialty"},
+  {"id":"semantic-scholar","name":"Semantic Scholar","template":"https://www.semanticscholar.org/search?q=%s","home":"https://www.semanticscholar.org/","group":"specialty"},
+  {"id":"openalex","name":"OpenAlex","template":"https://openalex.org/works?search=%s","home":"https://openalex.org/","group":"specialty"},
+  {"id":"crossref","name":"Crossref","template":"https://search.crossref.org/?q=%s","home":"https://search.crossref.org/","group":"specialty"},
+  {"id":"core","name":"CORE","template":"https://core.ac.uk/search?q=%s","home":"https://core.ac.uk/","group":"specialty"},
+  {"id":"base","name":"BASE","template":"https://www.base-search.net/Search/Results?lookfor=%s","home":"https://www.base-search.net/","group":"specialty"},
+  {"id":"sourcegraph","name":"Sourcegraph","template":"https://sourcegraph.com/search?q=context%3Aglobal+%s","home":"https://sourcegraph.com/","group":"specialty"},
+  {"id":"codeberg","name":"Codeberg","template":"https://codeberg.org/explore/repos?q=%s","home":"https://codeberg.org/explore/repos","group":"specialty"},
+  {"id":"pypi","name":"PyPI","template":"https://pypi.org/search/?q=%s","home":"https://pypi.org/","group":"specialty"},
+  {"id":"crates","name":"crates.io","template":"https://crates.io/search?q=%s","home":"https://crates.io/","group":"specialty"},
+  {"id":"docker-hub","name":"Docker Hub","template":"https://hub.docker.com/search?q=%s","home":"https://hub.docker.com/","group":"specialty"},
+  {"id":"stackexchange","name":"Stack Exchange","template":"https://stackexchange.com/search?q=%s","home":"https://stackexchange.com/","group":"specialty"},
+  {"id":"askubuntu","name":"Ask Ubuntu","template":"https://askubuntu.com/search?q=%s","home":"https://askubuntu.com/","group":"specialty"},
+  {"id":"amazon","name":"Amazon","template":"https://www.amazon.com/s?k=%s","home":"https://www.amazon.com/","group":"specialty"},
+  {"id":"ebay","name":"eBay","template":"https://www.ebay.com/sch/i.html?_nkw=%s","home":"https://www.ebay.com/","group":"specialty"},
+  {"id":"etsy","name":"Etsy","template":"https://www.etsy.com/search?q=%s","home":"https://www.etsy.com/","group":"specialty"},
+  {"id":"walmart","name":"Walmart","template":"https://www.walmart.com/search?q=%s","home":"https://www.walmart.com/","group":"specialty"},
+  {"id":"aliexpress","name":"AliExpress","template":"https://www.aliexpress.com/w/wholesale-%s.html","home":"https://www.aliexpress.com/","group":"specialty"},
+  {"id":"pinterest","name":"Pinterest","template":"https://www.pinterest.com/search/pins/?q=%s","home":"https://www.pinterest.com/","group":"specialty"},
+  {"id":"tiktok","name":"TikTok","template":"https://www.tiktok.com/search?q=%s","home":"https://www.tiktok.com/","group":"specialty"},
+  {"id":"x-search","name":"X Search","template":"https://x.com/search?q=%s","home":"https://x.com/","group":"specialty"},
+  {"id":"flickr","name":"Flickr","template":"https://www.flickr.com/search/?text=%s","home":"https://www.flickr.com/","group":"specialty"},
+  {"id":"unsplash","name":"Unsplash","template":"https://unsplash.com/s/photos/%s","home":"https://unsplash.com/","group":"specialty"},
+  {"id":"wikimedia","name":"Wikimedia Commons","template":"https://commons.wikimedia.org/w/index.php?search=%s&title=Special:MediaSearch&type=image","home":"https://commons.wikimedia.org/","group":"specialty"},
+  {"id":"wolframalpha","name":"WolframAlpha","template":"https://www.wolframalpha.com/input?i=%s","home":"https://www.wolframalpha.com/","group":"specialty"},
+  {"id":"imdb","name":"IMDb","template":"https://www.imdb.com/find/?q=%s","home":"https://www.imdb.com/","group":"specialty"},
+  {"id":"openlibrary","name":"Open Library","template":"https://openlibrary.org/search?q=%s","home":"https://openlibrary.org/","group":"specialty"},
+  {"id":"goodreads","name":"Goodreads","template":"https://www.goodreads.com/search?q=%s","home":"https://www.goodreads.com/","group":"specialty"}
 ];
 
 let browserState = null;
@@ -113,7 +168,7 @@ function loadCustomSearchEngines() {
       } catch {
         return false;
       }
-    }).slice(0, 30);
+    });
   } catch {
     return [];
   }
@@ -556,10 +611,6 @@ $("addCustomEngineButton").addEventListener("click", () => {
     showToast("Enter a name for this search engine.");
     return;
   }
-  if (customSearchEngines.length >= 30) {
-    showToast("You can add up to 30 custom search engines.");
-    return;
-  }
   try {
     const validTemplate = validateSearchTemplate(template);
     const duplicate = getSearchEngines().some((engine) =>
@@ -567,7 +618,7 @@ $("addCustomEngineButton").addEventListener("click", () => {
     );
     if (duplicate) throw new Error("That search engine is already in your list.");
     const engine = {
-      id: "custom-" + Date.now(),
+      id: "custom-" + crypto.randomUUID(),
       name: name.slice(0, 40),
       template: validTemplate,
       home: new URL(validTemplate.replace("%s", "")).origin
@@ -578,7 +629,7 @@ $("addCustomEngineButton").addEventListener("click", () => {
     renderSearchEngineControls();
     $("customEngineName").value = "";
     $("customEngineTemplate").value = "";
-    showToast(engine.name + " added and selected.");
+    showToast(engine.name + " added and selected. Custom provider storage is limited only by browser storage.");
   } catch (error) {
     showToast(error.message);
   }

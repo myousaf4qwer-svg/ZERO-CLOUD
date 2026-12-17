@@ -23,36 +23,61 @@ concurrency:
 
 jobs:
   build:
-    name: Build on ${{ matrix.os }}
+    name: Build ${{ matrix.platform_name }} / ${{ matrix.arch }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest
-            artifact: linux
+            platform: linux
+            platform_name: Linux
+            arch: x64
+            targets: "AppImage deb rpm pacman tar.gz"
+            artifact: linux-x64
+          - os: ubuntu-latest
+            platform: linux
+            platform_name: Linux
+            arch: arm64
+            targets: "AppImage deb rpm pacman tar.gz"
+            artifact: linux-arm64
           - os: windows-latest
-            artifact: windows
+            platform: win
+            platform_name: Windows
+            arch: x64
+            targets: "nsis msi"
+            artifact: windows-x64
+          - os: windows-latest
+            platform: win
+            platform_name: Windows
+            arch: arm64
+            targets: "nsis msi"
+            artifact: windows-arm64
           - os: macos-latest
-            artifact: macos
+            platform: mac
+            platform_name: macOS
+            arch: x64
+            targets: "dmg zip"
+            artifact: macos-x64
+          - os: macos-latest
+            platform: mac
+            platform_name: macOS
+            arch: arm64
+            targets: "dmg zip"
+            artifact: macos-arm64
     runs-on: ${{ matrix.os }}
     steps:
       - name: Check out source
         uses: actions/checkout@v6
-
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
           node-version: 24
-
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-
       - name: Check JavaScript syntax
         run: npm run check
-
       - name: Build installers
-        run: npm run dist
-
+        run: npm run dist -- --${{ matrix.platform }} ${{ matrix.targets }} --${{ matrix.arch }}
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -71,12 +96,11 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v6
-
       - name: Read release version
         id: version
         shell: bash
         run: |
-          VERSION="$(node -p \"require('./package.json').version\")"
+          VERSION="$(node -p "require('./package.json').version")"
           if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
             TAG="${GITHUB_REF_NAME}"
           else
@@ -84,16 +108,19 @@ jobs:
           fi
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "name=ZERO BROWSER ${TAG}" >> "$GITHUB_OUTPUT"
-
       - name: Download all platform builds
         uses: actions/download-artifact@v4
         with:
           pattern: zero-browser-*
           path: release-assets
           merge-multiple: true
-
+      - name: Generate SHA-256 checksums
+        shell: bash
+        run: |
+          cd release-assets
+          find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ steps.version.outputs.tag }}
           name: ${{ steps.version.outputs.name }}

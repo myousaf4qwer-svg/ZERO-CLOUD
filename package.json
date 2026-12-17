@@ -1,7 +1,7 @@
 {
   "name": "zero-browser",
-  "version": "0.4.1",
-  "description": "ZERO LABS Chromium desktop browser with 36 search providers, private tabs, history, bookmarks and extensions",
+  "version": "0.5.0",
+  "description": "ZERO LABS Chromium desktop browser with 91 built-in search destinations, private tabs, bookmarks and x64/ARM64 builds",
   "productName": "ZERO BROWSER",
   "main": "main.js",
   "author": "ZERO LABS",
@@ -9,7 +9,7 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "check": "node --check main.js && node --check preload.js && node --check src/renderer.js",
+    "check": "node --check main.js && node --check preload.js && node --check src/renderer.js && node --check src/newtab.js",
     "pack": "electron-builder --dir --publish never",
     "dist": "electron-builder --publish never"
   },
@@ -41,7 +41,9 @@
       "target": [
         "AppImage",
         "deb",
-        "rpm"
+        "rpm",
+        "pacman",
+        "tar.gz"
       ],
       "maintainer": "ZERO LABS"
     },
@@ -56,18 +58,21 @@
     },
     "win": {
       "target": [
-        "nsis"
+        "nsis",
+        "msi"
       ]
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
+      "createStartMenuShortcut": true,
+      "artifactName": "ZERO-BROWSER-${version}-${os}-${arch}-setup.${ext}"
     },
     "mac": {
       "target": [
-        "dmg"
+        "dmg",
+        "zip"
       ],
       "category": "public.app-category.networking"
     }

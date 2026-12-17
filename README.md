@@ -22,8 +22,8 @@ The ZERO LABS navigation links to the browser page. Its download panel reads the
 
 - Chromium engine through Electron.
 - Multiple tabs, address/search bar, back/forward/reload/home controls.
-- Built-in search providers: Google, Bing, DuckDuckGo, Brave Search, Yahoo, Ecosia, Startpage, Qwant, Mojeek, Kagi, Swisscows, Yandex, Baidu and Naver; plus Google Scholar, Google Images, Google News, Wikipedia, YouTube, GitHub, Reddit, Stack Overflow and Openverse.
-- Add up to 30 custom HTTPS search engines, including private SearXNG instances, with a `%s` search-term placeholder.
+- Built-in search destinations: global and regional web search (Google, Bing, DuckDuckGo, Brave, Yahoo, Ecosia, Startpage, Qwant, Mojeek, Kagi, Swisscows, Yandex, Baidu, Naver, Sogou, Seznam, MetaGer, Yep, Presearch, Wiby, Marginalia and Kiddle); vertical search for images, video, news, maps, books, shopping and social platforms; research (Scholar, PubMed, arXiv, Semantic Scholar, OpenAlex, Crossref, CORE and BASE); and developer search (GitHub, GitLab, Codeberg, Sourcegraph, npm, PyPI, crates.io, Docker Hub and Stack Exchange).
+- Add custom HTTPS search engines with no fixed app-level limit, including private SearXNG instances, with a `%s` search-term placeholder.
 - Bookmarks stored locally in the app profile.
 - Download handling and a downloads-folder shortcut.
 - Search provider can be changed from the address bar; the selected provider is saved locally.
@@ -71,9 +71,9 @@ If your distribution's Node.js package is too old, install a current Node.js LTS
 npm run dist
 ```
 
-Linux targets: AppImage, .deb and .rpm (Fedora users should choose RPM). Windows target: NSIS installer. macOS target: DMG.
+Linux targets: AppImage, .deb, .rpm, Arch `.pkg.tar.zst`, and `.tar.gz` portable archive. Windows targets: NSIS `.exe` and MSI installers. macOS targets: DMG and ZIP. Each desktop family is built for x64 and ARM64.
 
-GitHub Actions also builds all three platform families when code is pushed to `main`. Tag a release with a version such as `v0.4.1` to create a GitHub Release containing the installers.
+GitHub Actions builds six desktop variants (Linux, Windows and macOS on both x64 and ARM64) when code is pushed to `main`, then publishes all generated packages and SHA-256 checksums in a GitHub Release. The release workflow automatically publishes the version in `package.json` (currently `v0.5.0`) after all six architecture builds succeed. Android and iOS are not supported by this Electron desktop application.
 
 ## Install on Fedora
 

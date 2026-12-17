@@ -38,7 +38,9 @@
       "target": [
         "AppImage",
         "deb"
-      ]
+      ],
+      "maintainer": "ZERO LABS",
+      "desktopName": "zero-browser"
     },
     "deb": {
       "depends": [

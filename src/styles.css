@@ -216,3 +216,6 @@ button { color: inherit; cursor: pointer; }
 .secure-pill.vpn-connected { border-color: rgba(83,224,194,.5); background: rgba(83,224,194,.12); color: #d4fff4; }
 .secure-pill.proxy-active { border-color: rgba(232,183,94,.42); background: rgba(232,183,94,.09); color: #f3d49d; }
 .secure-dot.proxy-active { background: #e8b75e; box-shadow: 0 0 10px rgba(232,183,94,.5); }
+
+.secure-pill.external-vpn { border-color: rgba(134,166,220,.3); background: rgba(134,166,220,.07); color: #c8d7f0; }
+.secure-pill.vpn-unavailable { border-color: rgba(255,119,126,.24); background: rgba(255,119,126,.055); color: #e8b0b3; }

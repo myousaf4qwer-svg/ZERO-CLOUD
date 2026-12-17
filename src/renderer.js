@@ -450,15 +450,26 @@ function renderState(state) {
   $("loadingTrack").classList.toggle("visible", Boolean(state.loading));
   const vpnConnected = Boolean(state.wireGuard?.connected);
   const proxyActive = !vpnConnected && state.proxyMode !== "direct";
-  routeLabel.textContent = vpnConnected ? "VPN ON" : proxyActive ? "PROXY" : "VPN OFF";
+  const externalVpn = state.wireGuard?.platformSupported === false;
+  const vpnSetupNeeded = !state.wireGuard?.supported && !externalVpn;
+  routeLabel.textContent = vpnConnected ? "VPN ON"
+    : proxyActive ? "PROXY"
+      : externalVpn ? "OS VPN"
+        : vpnSetupNeeded ? "VPN SETUP" : "VPN OFF";
   const secureButton = $("secureButton");
   secureButton.classList.toggle("vpn-connected", vpnConnected);
   secureButton.classList.toggle("proxy-active", proxyActive);
+  secureButton.classList.toggle("external-vpn", externalVpn);
+  secureButton.classList.toggle("vpn-unavailable", vpnSetupNeeded);
   secureButton.title = vpnConnected
     ? "WireGuard VPN connected — open VPN controls"
     : proxyActive
       ? "Browser proxy active — this is not a VPN"
-      : "VPN off — open VPN controls";
+      : externalVpn
+        ? "Use the operating-system VPN app; ZERO BROWSER cannot verify external VPN status"
+        : vpnSetupNeeded
+          ? "Install Linux WireGuard tools to enable the built-in VPN control"
+          : "VPN off — open VPN controls";
   secureButton.setAttribute("aria-label", secureButton.title);
   const secureDot = document.querySelector(".secure-dot");
   secureDot.classList.toggle("connected", vpnConnected);

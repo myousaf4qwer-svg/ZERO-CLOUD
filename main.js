@@ -168,7 +168,8 @@ function wireGuardInstalled() {
   if (process.platform !== "linux") {
     wireGuardAvailability = {
       supported: false,
-      detail: "Native WireGuard controls are currently available on Linux only."
+      platformSupported: false,
+      detail: "Native WireGuard controls are Linux-only. Use the official WireGuard app on Windows or macOS."
     };
     return wireGuardAvailability;
   }
@@ -178,11 +179,13 @@ function wireGuardInstalled() {
   if (wg.error || quick.error || pkexec.error) {
     wireGuardAvailability = {
       supported: false,
+      platformSupported: true,
       detail: "Install wireguard-tools and PolicyKit (wg, wg-quick, and pkexec are required)."
     };
   } else {
     wireGuardAvailability = {
       supported: true,
+      platformSupported: true,
       detail: "WireGuard tools detected. A trusted provider profile is required."
     };
   }
@@ -211,6 +214,8 @@ function currentRouteLabel() {
   const wg = getWireGuardStatus();
   if (wg.connected) return "VPN connected";
   if (proxyMode !== "direct") return "Proxy active";
+  if (wg.platformSupported === false) return "OS VPN app";
+  if (!wg.supported) return "VPN setup needed";
   return "VPN off";
 }
 

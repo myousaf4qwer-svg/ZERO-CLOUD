@@ -198,7 +198,8 @@ function sendState() {
       loading: entry.view.webContents.isLoading(),
       active: entry.id === activeTabId
     })),
-    url: tab ? tab.view.webContents.getURL() : "",
+    url: tab && !tab.view.webContents.getURL().startsWith("file://") ? tab.view.webContents.getURL() : "",
+    isNewTab: tab ? tab.view.webContents.getURL().startsWith("file://") : false,
     title: tab ? tab.view.webContents.getTitle() : "ZERO BROWSER",
     canGoBack: tab ? tab.view.webContents.canGoBack() : false,
     canGoForward: tab ? tab.view.webContents.canGoForward() : false,
@@ -289,6 +290,12 @@ function createTab(address = INTERNAL_HOME, background = false, isPrivate = fals
     sendState();
   });
   contents.on("render-process-gone", sendState);
+  contents.on("found-in-page", (_event, result) => {
+    mainWindow?.webContents.send("browser:find-result", {
+      activeMatchOrdinal: result.activeMatchOrdinal,
+      totalMatches: result.matches
+    });
+  });
   contents.on("context-menu", (_event, params) => {
     const template = [
       { label: "Back", enabled: contents.canGoBack(), click: () => contents.goBack() },

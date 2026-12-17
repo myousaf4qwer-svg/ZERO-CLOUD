@@ -37,7 +37,8 @@
       "category": "Network;WebBrowser;",
       "target": [
         "AppImage",
-        "deb"
+        "deb",
+        "rpm"
       ],
       "maintainer": "ZERO LABS"
     },

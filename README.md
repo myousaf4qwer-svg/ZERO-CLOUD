@@ -17,6 +17,7 @@
 - Private tabs use an in-memory session and are excluded from saved browsing history.
 - Local browsing history with filtering and clear-history controls.
 - Find-in-page, context menu, zoom controls and reopen-closed-tab shortcut.
+- Load, list and remove unpacked Chromium extensions in the normal browsing profile. Extension paths are saved locally and restored at startup.
 - Clear browser cache, cookies, and site storage.
 - Remote pages run without Node.js integration, with context isolation and Chromium sandboxing.
 - **WireGuard on Linux:** import a provider-supplied `.conf` profile and connect/disconnect through the OS authorization dialog (`pkexec` + `wg-quick`).
@@ -56,7 +57,7 @@ npm run dist
 
 Linux targets: AppImage, .deb and .rpm (Fedora users should choose RPM). Windows target: NSIS installer. macOS target: DMG.
 
-GitHub Actions also builds all three platform families when code is pushed to `main`. Tag a release with a version such as `v0.3.0` to create a GitHub Release containing the installers.
+GitHub Actions also builds all three platform families when code is pushed to `main`. Tag a release with a version such as `v0.4.0` to create a GitHub Release containing the installers.
 
 ## Install on Fedora
 
@@ -122,3 +123,10 @@ This is an initial community build. It has not yet undergone an independent secu
 MIT. See [LICENSE](LICENSE).
 
 **ZERO LABS · Independent Security Office**
+
+## Extension support
+
+ZERO BROWSER can load unpacked Chromium extension folders from **Extensions → Add unpacked extension**. Choose a folder that contains a valid `manifest.json`. Loaded extension folders are remembered locally and restored on startup.
+
+Electron supports only a subset of Chrome's extension APIs. Packed `.crx` files and the full Chrome Web Store are not supported; some extensions may not work. Extensions are not loaded in private tabs. Only install extension source you trust because extensions can read website data covered by their permissions.
+

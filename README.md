@@ -10,6 +10,16 @@ The website is deployed from the `site/` directory using GitHub Pages. Desktop i
 
 > ZERO BROWSER is an independent browser project. It is not Google Chrome and is not affiliated with Google.
 
+## Publish the website
+
+The static download site is in `site/` and is deployed by `.github/workflows/pages.yml`.
+
+**One-time GitHub setting:** open this repository's **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**, then open **Actions → Deploy ZERO BROWSER website → Run workflow**. GitHub Pages must be enabled for this repository before the deployment action can publish it.
+
+Expected public URL: https://myousaf4qwer-svg.github.io/ZERO-CLOUD/
+
+The download page reads the latest GitHub Release and lists matching RPM, AppImage, DEB, EXE and DMG assets. The release pipeline publishes installer files after all three platform build jobs have succeeded.
+
 ## What is included
 
 - Chromium engine through Electron.

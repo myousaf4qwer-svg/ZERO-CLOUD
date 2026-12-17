@@ -14,6 +14,8 @@ contextBridge.exposeInMainWorld("zeroBrowser", {
   clearHistory: () => ipcRenderer.invoke("browser:clear-history"),
   findInPage: (text, options) => ipcRenderer.invoke("browser:find", text, options),
   stopFindInPage: () => ipcRenderer.invoke("browser:stop-find"),
+  toggleFullscreen: () => ipcRenderer.invoke("browser:toggle-fullscreen"),
+  toggleDevTools: () => ipcRenderer.invoke("browser:toggle-devtools"),
   getExtensions: () => ipcRenderer.invoke("browser:extensions"),
   loadExtension: () => ipcRenderer.invoke("browser:load-extension"),
   removeExtension: (id) => ipcRenderer.invoke("browser:remove-extension", id),

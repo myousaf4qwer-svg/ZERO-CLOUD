@@ -50,9 +50,47 @@ If your distribution's Node.js package is too old, install a current Node.js LTS
 npm run dist
 ```
 
-Linux targets: AppImage and .deb. Windows target: NSIS installer. macOS target: DMG.
+Linux targets: AppImage, .deb and .rpm (Fedora users should choose RPM). Windows target: NSIS installer. macOS target: DMG.
 
 GitHub Actions also builds all three platform families when code is pushed to `main`. Tag a release with a version such as `v0.2.0` to create a GitHub Release containing the installers.
+
+## Install on Fedora
+
+Fedora uses DNF and RPM packages. Install the browser build tools and optional WireGuard dependencies:
+
+```bash
+sudo dnf install -y git nodejs wireguard-tools polkit
+```
+
+Fedora's Node.js package includes npm. ZERO BROWSER requires Node.js 22 or newer; check your installed version:
+
+```bash
+node --version
+npm --version
+```
+
+Clone and run the app:
+
+```bash
+git clone https://github.com/myousaf4qwer-svg/ZERO-CLOUD.git
+cd ZERO-CLOUD
+npm install
+npm start
+```
+
+To build Linux packages:
+
+```bash
+npm run dist
+```
+
+Use the generated `.rpm` package on Fedora (the `.deb` package is for Debian/Ubuntu-based systems). You can install the RPM with:
+
+```bash
+sudo dnf install ./dist/ZERO-BROWSER-0.2.0-linux-x64.rpm
+```
+
+The Linux AppImage is another option and does not use RPM installation. The native WireGuard controls additionally need `wg`, `wg-quick`, `pkexec`, and a working desktop PolicyKit authentication agent; install or enable the authentication agent supplied by your Fedora desktop environment if the authorization dialog does not appear.
 
 ## WireGuard setup on Linux
 

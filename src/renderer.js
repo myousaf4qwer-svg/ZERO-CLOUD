@@ -3,6 +3,7 @@ const $ = (id) => document.getElementById(id);
 
 const tabsElement = $("tabs");
 const addressBar = $("addressBar");
+const searchEngineSelect = $("searchEngineSelect");
 const bookmarkButton = $("bookmarkButton");
 const bookmarkList = $("bookmarkList");
 const routeLabel = $("routeLabel");
@@ -10,9 +11,30 @@ const toast = $("toast");
 const settingsBackdrop = $("settingsBackdrop");
 const menuBackdrop = $("menuBackdrop");
 
+const BUILTIN_SEARCH_ENGINES = [
+  { id: "google", name: "Google", template: "https://www.google.com/search?q=%s", home: "https://www.google.com/" },
+  { id: "bing", name: "Bing", template: "https://www.bing.com/search?q=%s", home: "https://www.bing.com/" },
+  { id: "duckduckgo", name: "DuckDuckGo", template: "https://duckduckgo.com/?q=%s", home: "https://duckduckgo.com/" },
+  { id: "brave", name: "Brave Search", template: "https://search.brave.com/search?q=%s", home: "https://search.brave.com/" },
+  { id: "yahoo", name: "Yahoo", template: "https://search.yahoo.com/search?p=%s", home: "https://www.yahoo.com/" },
+  { id: "ecosia", name: "Ecosia", template: "https://www.ecosia.org/search?q=%s", home: "https://www.ecosia.org/" },
+  { id: "startpage", name: "Startpage", template: "https://www.startpage.com/sp/search?query=%s", home: "https://www.startpage.com/" },
+  { id: "qwant", name: "Qwant", template: "https://www.qwant.com/?q=%s", home: "https://www.qwant.com/" },
+  { id: "mojeek", name: "Mojeek", template: "https://www.mojeek.com/search?q=%s", home: "https://www.mojeek.com/" },
+  { id: "kagi", name: "Kagi", template: "https://kagi.com/search?q=%s", home: "https://kagi.com/" },
+  { id: "swisscows", name: "Swisscows", template: "https://swisscows.com/en/web?query=%s", home: "https://swisscows.com/" },
+  { id: "yandex", name: "Yandex", template: "https://yandex.com/search/?text=%s", home: "https://yandex.com/" },
+  { id: "baidu", name: "Baidu", template: "https://www.baidu.com/s?wd=%s", home: "https://www.baidu.com/" },
+  { id: "naver", name: "Naver", template: "https://search.naver.com/search.naver?query=%s", home: "https://www.naver.com/" },
+  { id: "wikipedia", name: "Wikipedia", template: "https://en.wikipedia.org/w/index.php?search=%s", home: "https://www.wikipedia.org/" },
+  { id: "youtube", name: "YouTube", template: "https://www.youtube.com/results?search_query=%s", home: "https://www.youtube.com/" }
+];
+
 let browserState = null;
 let toastTimer = null;
 let bookmarks = loadBookmarks();
+let customSearchEngines = loadCustomSearchEngines();
+let selectedSearchEngineId = localStorage.getItem("zero-browser-search-engine") || "google";
 
 function loadBookmarks() {
   try {
@@ -25,6 +47,143 @@ function loadBookmarks() {
 
 function saveBookmarks() {
   localStorage.setItem("zero-browser-bookmarks", JSON.stringify(bookmarks));
+}
+
+function validateSearchTemplate(template) {
+  const value = String(template || "").trim();
+  if ((value.match(/%s/g) || []).length !== 1) {
+    throw new Error("The URL template must contain exactly one %s placeholder.");
+  }
+  const example = value.replace("%s", "zero-browser-test");
+  let parsed;
+  try {
+    parsed = new URL(example);
+  } catch {
+    throw new Error("Enter a valid HTTPS search URL.");
+  }
+  const localHttp = parsed.protocol === "http:" &&
+    (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1" || parsed.hostname === "[::1]");
+  if (parsed.protocol !== "https:" && !localHttp) {
+    throw new Error("Custom search engines must use HTTPS. HTTP is allowed only for localhost.");
+  }
+  if (!parsed.hostname || parsed.username || parsed.password) {
+    throw new Error("The search URL cannot contain embedded credentials.");
+  }
+  return value;
+}
+
+function loadCustomSearchEngines() {
+  try {
+    const value = JSON.parse(localStorage.getItem("zero-browser-custom-search-engines") || "[]");
+    if (!Array.isArray(value)) return [];
+    return value.filter((engine) => {
+      try {
+        validateSearchTemplate(engine.template);
+        return typeof engine.id === "string" && engine.id.startsWith("custom-") &&
+          typeof engine.name === "string" && engine.name.trim().length > 0;
+      } catch {
+        return false;
+      }
+    }).slice(0, 30);
+  } catch {
+    return [];
+  }
+}
+
+function saveCustomSearchEngines() {
+  localStorage.setItem("zero-browser-custom-search-engines", JSON.stringify(customSearchEngines));
+}
+
+function getSearchEngines() {
+  return [...BUILTIN_SEARCH_ENGINES, ...customSearchEngines];
+}
+
+function getSelectedSearchEngine() {
+  return getSearchEngines().find((engine) => engine.id === selectedSearchEngineId) || BUILTIN_SEARCH_ENGINES[0];
+}
+
+function saveSelectedSearchEngine(engineId) {
+  const exists = getSearchEngines().some((engine) => engine.id === engineId);
+  selectedSearchEngineId = exists ? engineId : "google";
+  localStorage.setItem("zero-browser-search-engine", selectedSearchEngineId);
+  searchEngineSelect.value = selectedSearchEngineId;
+  $("defaultSearchEngine").value = selectedSearchEngineId;
+  addressBar.placeholder = "Search with " + getSelectedSearchEngine().name + " or enter a website address";
+}
+
+function fillSearchEngineSelect(selectElement) {
+  const selected = selectedSearchEngineId;
+  selectElement.replaceChildren();
+  const builtInGroup = document.createElement("optgroup");
+  builtInGroup.label = "Search providers";
+  for (const engine of BUILTIN_SEARCH_ENGINES) {
+    const option = document.createElement("option");
+    option.value = engine.id;
+    option.textContent = engine.name;
+    builtInGroup.append(option);
+  }
+  selectElement.append(builtInGroup);
+
+  if (customSearchEngines.length) {
+    const customGroup = document.createElement("optgroup");
+    customGroup.label = "Custom engines";
+    for (const engine of customSearchEngines) {
+      const option = document.createElement("option");
+      option.value = engine.id;
+      option.textContent = engine.name;
+      customGroup.append(option);
+    }
+    selectElement.append(customGroup);
+  }
+  selectElement.value = selected;
+}
+
+function renderSearchEngineControls() {
+  if (!getSearchEngines().some((engine) => engine.id === selectedSearchEngineId)) {
+    selectedSearchEngineId = "google";
+  }
+  fillSearchEngineSelect(searchEngineSelect);
+  fillSearchEngineSelect($("defaultSearchEngine"));
+  saveSelectedSearchEngine(selectedSearchEngineId);
+  renderCustomSearchEngineList();
+}
+
+function renderCustomSearchEngineList() {
+  const list = $("customEngineList");
+  list.replaceChildren();
+  if (!customSearchEngines.length) {
+    const empty = document.createElement("p");
+    empty.className = "empty-engines";
+    empty.textContent = "No custom search engines yet.";
+    list.append(empty);
+    return;
+  }
+
+  for (const engine of customSearchEngines) {
+    const row = document.createElement("div");
+    row.className = "custom-engine-row";
+    const detail = document.createElement("div");
+    detail.className = "custom-engine-detail";
+    const name = document.createElement("strong");
+    name.textContent = engine.name;
+    const url = document.createElement("small");
+    url.textContent = engine.template;
+    detail.append(name, url);
+
+    const remove = document.createElement("button");
+    remove.className = "remove-engine-button";
+    remove.type = "button";
+    remove.textContent = "Remove";
+    remove.addEventListener("click", () => {
+      customSearchEngines = customSearchEngines.filter((item) => item.id !== engine.id);
+      saveCustomSearchEngines();
+      if (selectedSearchEngineId === engine.id) selectedSearchEngineId = "google";
+      renderSearchEngineControls();
+      showToast(engine.name + " removed.");
+    });
+    row.append(detail, remove);
+    list.append(row);
+  }
 }
 
 function showToast(message) {
@@ -113,6 +272,43 @@ function renderState(state) {
   updateWireGuardPanel();
 }
 
+function looksLikeAddress(value) {
+  const input = String(value || "").trim();
+  if (/^https?:\/\//i.test(input)) return true;
+  if (/\s/.test(input)) return false;
+  if (/^localhost(?::\d+)?(?:\/|$)/i.test(input)) return true;
+  if (/^(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?(?:\/|$)/.test(input)) return true;
+  return /^(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:\/|$)/i.test(input);
+}
+
+function buildSearchUrl(query) {
+  const engine = getSelectedSearchEngine();
+  const template = validateSearchTemplate(engine.template);
+  return template.replace("%s", encodeURIComponent(query));
+}
+
+async function navigateFromAddressBar(rawValue) {
+  const value = String(rawValue || "").trim();
+  if (!value) return;
+  let destination;
+  try {
+    destination = looksLikeAddress(value) ? value : buildSearchUrl(value);
+  } catch (error) {
+    showToast(error.message);
+    return;
+  }
+  const result = await api.navigate(destination);
+  if (!result?.ok) showToast(result?.message || "Unable to open that address.");
+  addressBar.blur();
+}
+
+function updateBookmarkButton() {
+  const url = browserState?.url || "";
+  const saved = bookmarks.some((item) => item.url === url && url);
+  bookmarkButton.classList.toggle("saved", saved);
+  bookmarkButton.textContent = saved ? "★" : "☆";
+}
+
 function addCurrentBookmark() {
   if (!browserState?.url || !/^https?:/i.test(browserState.url)) {
     showToast("Open a page before bookmarking it.");
@@ -135,7 +331,7 @@ function addCurrentBookmark() {
   updateBookmarkButton();
 }
 
-function openSettings(panelName = "wireguardPanel") {
+function openSettings(panelName = "searchPanel") {
   settingsBackdrop.classList.remove("hidden");
   menuBackdrop.classList.add("hidden");
   chooseSettingsPanel(panelName);
@@ -152,8 +348,9 @@ function chooseSettingsPanel(panelName) {
   document.querySelectorAll(".settings-tab").forEach((tab) => {
     tab.classList.toggle("active", tab.dataset.panel === panelName);
   });
-  $("wireguardPanel").classList.toggle("hidden", panelName !== "wireguardPanel");
-  $("proxyPanel").classList.toggle("hidden", panelName !== "proxyPanel");
+  for (const id of ["searchPanel", "wireguardPanel", "proxyPanel"]) {
+    $(id).classList.toggle("hidden", panelName !== id);
+  }
 }
 
 function openMenu() {
@@ -166,21 +363,64 @@ function closeMenu() {
 
 $("addressForm").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const result = await api.navigate(addressBar.value);
-  if (!result?.ok) showToast(result?.message || "Unable to open that address.");
-  addressBar.blur();
+  await navigateFromAddressBar(addressBar.value);
 });
 
-$("newTab").addEventListener("click", () => api.newTab());
+searchEngineSelect.addEventListener("change", () => {
+  saveSelectedSearchEngine(searchEngineSelect.value);
+  showToast("Search engine: " + getSelectedSearchEngine().name);
+});
+$("defaultSearchEngine").addEventListener("change", () => {
+  saveSelectedSearchEngine($("defaultSearchEngine").value);
+  showToast("Default search engine updated.");
+});
+
+$("addCustomEngineButton").addEventListener("click", () => {
+  const name = $("customEngineName").value.trim();
+  const template = $("customEngineTemplate").value.trim();
+  if (!name) {
+    showToast("Enter a name for this search engine.");
+    return;
+  }
+  if (customSearchEngines.length >= 30) {
+    showToast("You can add up to 30 custom search engines.");
+    return;
+  }
+  try {
+    const validTemplate = validateSearchTemplate(template);
+    const duplicate = getSearchEngines().some((engine) =>
+      engine.name.toLowerCase() === name.toLowerCase() || engine.template === validTemplate
+    );
+    if (duplicate) throw new Error("That search engine is already in your list.");
+    const engine = {
+      id: "custom-" + Date.now(),
+      name: name.slice(0, 40),
+      template: validTemplate,
+      home: new URL(validTemplate.replace("%s", "")).origin
+    };
+    customSearchEngines.push(engine);
+    saveCustomSearchEngines();
+    selectedSearchEngineId = engine.id;
+    renderSearchEngineControls();
+    $("customEngineName").value = "";
+    $("customEngineTemplate").value = "";
+    showToast(engine.name + " added and selected.");
+  } catch (error) {
+    showToast(error.message);
+  }
+});
+
+$("newTab").addEventListener("click", () => api.newTab(getSelectedSearchEngine().home));
 $("backButton").addEventListener("click", () => api.back());
 $("forwardButton").addEventListener("click", () => api.forward());
 $("reloadButton").addEventListener("click", () => api.reload());
-$("homeButton").addEventListener("click", () => api.home());
+$("homeButton").addEventListener("click", () => api.navigate(getSelectedSearchEngine().home));
 $("downloadsButton").addEventListener("click", () => api.openDownloads());
 $("bookmarkButton").addEventListener("click", addCurrentBookmark);
 $("addBookmarkShortcut").addEventListener("click", addCurrentBookmark);
 $("secureButton").addEventListener("click", () => openSettings("wireguardPanel"));
 $("secureMenuButton").addEventListener("click", () => openSettings("wireguardPanel"));
+$("searchMenuButton").addEventListener("click", () => openSettings("searchPanel"));
 $("menuButton").addEventListener("click", openMenu);
 $("closeSettings").addEventListener("click", closeSettings);
 $("closeMenu").addEventListener("click", closeMenu);
@@ -262,7 +502,7 @@ api.onShortcut((shortcut) => {
     addressBar.focus();
     addressBar.select();
   } else if (shortcut === "new-tab") {
-    api.newTab();
+    api.newTab(getSelectedSearchEngine().home);
   } else if (shortcut === "close-tab") {
     if (browserState?.activeTabId) api.closeTab(browserState.activeTabId);
   } else if (shortcut === "reload") {
@@ -297,6 +537,7 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+renderSearchEngineControls();
 renderBookmarks();
 api.getState().then((state) => {
   browserState = { ...(browserState || {}), ...state };

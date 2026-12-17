@@ -8,7 +8,7 @@
 
 - Chromium engine through Electron.
 - Multiple tabs, address/search bar, back/forward/reload/home controls.
-- Built-in search providers: Google, Bing, DuckDuckGo, Brave Search, Yahoo, Ecosia, Startpage, Qwant, Mojeek, Kagi, Swisscows, Yandex, Baidu, Naver, Wikipedia and YouTube.
+- Built-in search providers: Google, Bing, DuckDuckGo, Brave Search, Yahoo, Ecosia, Startpage, Qwant, Mojeek, Kagi, Swisscows, Yandex, Baidu and Naver; plus Google Scholar, Google Images, Google News, Wikipedia, YouTube, GitHub, Reddit, Stack Overflow and Openverse.
 - Add up to 30 custom HTTPS search engines, including private SearXNG instances, with a `%s` search-term placeholder.
 - Bookmarks stored locally in the app profile.
 - Download handling and a downloads-folder shortcut.
@@ -52,7 +52,7 @@ npm run dist
 
 Linux targets: AppImage and .deb. Windows target: NSIS installer. macOS target: DMG.
 
-GitHub Actions also builds all three platform families when code is pushed to `main`. Tag a release with a version such as `v0.1.0` to create a GitHub Release containing the installers.
+GitHub Actions also builds all three platform families when code is pushed to `main`. Tag a release with a version such as `v0.2.0` to create a GitHub Release containing the installers.
 
 ## WireGuard setup on Linux
 

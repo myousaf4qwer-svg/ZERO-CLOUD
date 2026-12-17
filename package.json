@@ -1,7 +1,7 @@
 {
   "name": "zero-browser",
-  "version": "0.1.0",
-  "description": "A ZERO LABS Chromium-powered desktop browser with WireGuard and proxy controls",
+  "version": "0.2.0",
+  "description": "A ZERO LABS Chromium-powered desktop browser with 23 search providers, WireGuard and proxy controls",
   "productName": "ZERO BROWSER",
   "main": "main.js",
   "author": "ZERO LABS",

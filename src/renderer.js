@@ -27,7 +27,14 @@ const BUILTIN_SEARCH_ENGINES = [
   { id: "baidu", name: "Baidu", template: "https://www.baidu.com/s?wd=%s", home: "https://www.baidu.com/" },
   { id: "naver", name: "Naver", template: "https://search.naver.com/search.naver?query=%s", home: "https://www.naver.com/" },
   { id: "wikipedia", name: "Wikipedia", template: "https://en.wikipedia.org/w/index.php?search=%s", home: "https://www.wikipedia.org/" },
-  { id: "youtube", name: "YouTube", template: "https://www.youtube.com/results?search_query=%s", home: "https://www.youtube.com/" }
+  { id: "youtube", name: "YouTube", template: "https://www.youtube.com/results?search_query=%s", home: "https://www.youtube.com/", group: "specialty" },
+  { id: "scholar", name: "Google Scholar", template: "https://scholar.google.com/scholar?q=%s", home: "https://scholar.google.com/", group: "specialty" },
+  { id: "google-images", name: "Google Images", template: "https://www.google.com/search?tbm=isch&q=%s", home: "https://images.google.com/", group: "specialty" },
+  { id: "google-news", name: "Google News", template: "https://news.google.com/search?q=%s", home: "https://news.google.com/", group: "specialty" },
+  { id: "github", name: "GitHub", template: "https://github.com/search?q=%s", home: "https://github.com/", group: "specialty" },
+  { id: "reddit", name: "Reddit", template: "https://www.reddit.com/search/?q=%s", home: "https://www.reddit.com/", group: "specialty" },
+  { id: "stackoverflow", name: "Stack Overflow", template: "https://stackoverflow.com/search?q=%s", home: "https://stackoverflow.com/", group: "specialty" },
+  { id: "openverse", name: "Openverse", template: "https://openverse.org/search/?q=%s", home: "https://openverse.org/", group: "specialty" }
 ];
 
 let browserState = null;
@@ -114,15 +121,18 @@ function saveSelectedSearchEngine(engineId) {
 function fillSearchEngineSelect(selectElement) {
   const selected = selectedSearchEngineId;
   selectElement.replaceChildren();
-  const builtInGroup = document.createElement("optgroup");
-  builtInGroup.label = "Search providers";
+  const webGroup = document.createElement("optgroup");
+  webGroup.label = "Web search";
+  const specialtyGroup = document.createElement("optgroup");
+  specialtyGroup.label = "Specialized search";
   for (const engine of BUILTIN_SEARCH_ENGINES) {
     const option = document.createElement("option");
     option.value = engine.id;
     option.textContent = engine.name;
-    builtInGroup.append(option);
+    (engine.group === "specialty" ? specialtyGroup : webGroup).append(option);
   }
-  selectElement.append(builtInGroup);
+  if (webGroup.children.length) selectElement.append(webGroup);
+  if (specialtyGroup.children.length) selectElement.append(specialtyGroup);
 
   if (customSearchEngines.length) {
     const customGroup = document.createElement("optgroup");
@@ -300,13 +310,6 @@ async function navigateFromAddressBar(rawValue) {
   const result = await api.navigate(destination);
   if (!result?.ok) showToast(result?.message || "Unable to open that address.");
   addressBar.blur();
-}
-
-function updateBookmarkButton() {
-  const url = browserState?.url || "";
-  const saved = bookmarks.some((item) => item.url === url && url);
-  bookmarkButton.classList.toggle("saved", saved);
-  bookmarkButton.textContent = saved ? "★" : "☆";
 }
 
 function addCurrentBookmark() {

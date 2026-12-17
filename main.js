@@ -209,6 +209,7 @@ function createTab(address = HOME_URL, background = false) {
     const key = String(input.key || "").toLowerCase();
     const shortcuts = {
       l: "focus-address",
+      k: "focus-address",
       t: "new-tab",
       w: "close-tab",
       r: "reload",

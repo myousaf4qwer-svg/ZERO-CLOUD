@@ -31,6 +31,11 @@ contextBridge.exposeInMainWorld("zeroBrowser", {
     ipcRenderer.on("browser:shortcut", listener);
     return () => ipcRenderer.removeListener("browser:shortcut", listener);
   },
+  onFindResult: (callback) => {
+    const listener = (_event, result) => callback(result);
+    ipcRenderer.on("browser:find-result", listener);
+    return () => ipcRenderer.removeListener("browser:find-result", listener);
+  },
   onDownload: (callback) => {
     const listener = (_event, progress) => callback(progress);
     ipcRenderer.on("browser:download", listener);

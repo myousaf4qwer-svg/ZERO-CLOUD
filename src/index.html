@@ -171,7 +171,7 @@
       </section>
 
       <div class="panel-footer">
-        <span>ZERO BROWSER <i>v0.3.0</i></span>
+        <span>ZERO BROWSER <i>v0.4.0</i></span>
         <span>Independent Security Office</span>
       </div>
     </section>
@@ -184,6 +184,7 @@
         <button class="close-button" id="closeMenu" aria-label="Close settings">×</button>
       </div>
       <button class="menu-item" id="historyMenuButton"><span>◷</span><div><strong>History</strong><small>Recently visited pages</small></div></button>
+      <button class="menu-item" id="extensionsMenuButton"><span>▧</span><div><strong>Extensions</strong><small>Manage unpacked Chromium extensions</small></div></button>
       <button class="menu-item" id="privateTabMenuButton"><span>◐</span><div><strong>New private tab</strong><small>Separate temporary browsing session</small></div></button>
       <button class="menu-item" id="findMenuButton"><span>⌕</span><div><strong>Find in page</strong><small>Search text on the current page</small></div></button>
       <button class="menu-item" id="clearDataButton"><span>⌫</span><div><strong>Clear browsing data</strong><small>Cache, cookies, site storage and history</small></div></button>
@@ -206,6 +207,22 @@
       </div>
       <div id="historyList" class="history-list"></div>
       <div class="panel-footer"><span>Stored on this device</span><span>Private tabs are not saved</span></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop hidden" id="extensionsBackdrop">
+    <section class="history-panel extensions-panel" role="dialog" aria-modal="true" aria-labelledby="extensionsTitle">
+      <div class="panel-heading compact">
+        <div><div class="eyebrow">CHROMIUM EXTENSIONS</div><h2 id="extensionsTitle">Extensions</h2></div>
+        <button class="close-button" id="closeExtensions" aria-label="Close extensions">×</button>
+      </div>
+      <div class="notice">
+        <strong>Load unpacked extensions only.</strong>
+        Choose a folder that contains an extension manifest. ZERO BROWSER supports only a subset of Chrome extension APIs. CRX packages and the full Chrome Web Store are not supported. Extensions are disabled in private tabs.
+      </div>
+      <button class="primary-button full-width" id="addExtensionButton">＋ Add unpacked extension</button>
+      <div id="extensionList" class="extension-list"></div>
+      <div class="panel-footer"><span>Normal browsing profile only</span><span>Install only extensions you trust</span></div>
     </section>
   </div>
 

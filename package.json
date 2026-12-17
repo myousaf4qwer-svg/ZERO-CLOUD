@@ -1,7 +1,7 @@
 {
   "name": "zero-browser",
-  "version": "0.4.0",
-  "description": "ZERO LABS Chromium desktop browser with 36 search providers, private tabs, history and unpacked extension support",
+  "version": "0.4.1",
+  "description": "ZERO LABS Chromium desktop browser with 36 search providers, private tabs, history, bookmarks and extensions",
   "productName": "ZERO BROWSER",
   "main": "main.js",
   "author": "ZERO LABS",

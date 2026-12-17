@@ -6,7 +6,7 @@ The public download page is published inside the existing ZERO LABS GitHub Pages
 
 # ZERO BROWSER
 
-**A ZERO LABS browser project** — a Chromium-powered desktop browser with a focused, dark interface, tabs, bookmarks, downloads, privacy controls, browser proxy routing, and Linux WireGuard integration.
+**A ZERO LABS browser project** — a Chromium-powered desktop browser with a focused, dark interface, tabs, bookmarks, downloads, privacy controls, browser proxy routing, and an integrated VPN control for Linux WireGuard.
 
 > ZERO BROWSER is an independent browser project. It is not Google Chrome and is not affiliated with Google.
 
@@ -36,14 +36,14 @@ The ZERO LABS navigation links to the browser page. Its download panel reads the
 - F11 fullscreen and F12 developer-tools shortcuts.
 - Clear browser cache, cookies, and site storage.
 - Remote pages run without Node.js integration, with context isolation and Chromium sandboxing.
-- **WireGuard on Linux:** import a provider-supplied `.conf` profile and connect/disconnect through the OS authorization dialog (`pkexec` + `wg-quick`).
+- **VPN toolbar control:** live status for VPN off, WireGuard connected, or browser-proxy-only; Linux users can import a provider-supplied WireGuard `.conf` profile and connect/disconnect through OS authorization (`pkexec` + `wg-quick`). Status refreshes while the browser is open.
 - **Browser proxy:** optional HTTP or SOCKS5 proxy settings for browser traffic.
 
 ## Important: VPN and proxy are different
 
 ZERO BROWSER does **not** operate a VPN network and does not include free VPN servers, a VPN subscription, or an account. For a real VPN connection, you must obtain a WireGuard configuration from a VPN provider or your own server.
 
-On Linux, the WireGuard control uses the system's `wg-quick` and `pkexec`. The imported profile is checked and command-hook directives (such as `PreUp`, `PostUp`, `PreDown`, and `PostDown`) are rejected before it is used. Only import a configuration from a provider you trust. A full-tunnel profile normally includes `AllowedIPs = 0.0.0.0/0, ::/0`; check your provider's instructions. ZERO BROWSER does not currently provide a VPN kill switch or independently certify that DNS/traffic cannot leak.
+The VPN toolbar control reports a verified WireGuard interface as connected; it labels proxy-only routing separately and shows VPN off when neither is active. On Linux, the WireGuard control uses the system's `wg-quick` and `pkexec`. The imported profile is checked and command-hook directives (such as `PreUp`, `PostUp`, `PreDown`, and `PostDown`) are rejected before it is used. Only import a configuration from a provider you trust. A full-tunnel profile normally includes `AllowedIPs = 0.0.0.0/0, ::/0`; check your provider's instructions. ZERO BROWSER does not currently provide a VPN kill switch or independently certify that DNS/traffic cannot leak.
 
 The HTTP/SOCKS5 option is a **browser-only proxy**, not a device-wide VPN. Proxy credentials are kept in memory for the current app session and are not written to local storage.
 
@@ -117,7 +117,7 @@ The Linux AppImage is another option and does not use RPM installation. The nati
 
 1. Install `wireguard-tools` and a PolicyKit authentication agent.
 2. Get a WireGuard `.conf` file from a trusted VPN provider or your own WireGuard server.
-3. Open **Secure Route** → **WireGuard** → **Import profile**.
+3. Open the **VPN** toolbar control → **VPN** → **Import .conf**.
 4. Select the profile, then press **Connect** and approve the operating-system authorization prompt.
 5. Press **Disconnect** in ZERO BROWSER when finished.
 

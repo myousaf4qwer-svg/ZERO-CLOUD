@@ -208,9 +208,10 @@ function getWireGuardStatus() {
 }
 
 function currentRouteLabel() {
-  if (proxyMode !== "direct") return "Browser proxy";
   const wg = getWireGuardStatus();
-  return wg.connected ? "WireGuard connected" : "Direct connection";
+  if (wg.connected) return "VPN connected";
+  if (proxyMode !== "direct") return "Proxy active";
+  return "VPN off";
 }
 
 function sendState() {
@@ -813,6 +814,10 @@ app.whenReady().then(async () => {
   }
 
   createWindow();
+  const vpnStatusTimer = setInterval(() => {
+    if (!wireGuardBusy) sendState();
+  }, 10000);
+  vpnStatusTimer.unref();
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
   });

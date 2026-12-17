@@ -448,9 +448,21 @@ function renderState(state) {
   $("backButton").disabled = !state.canGoBack;
   $("forwardButton").disabled = !state.canGoForward;
   $("loadingTrack").classList.toggle("visible", Boolean(state.loading));
-  routeLabel.textContent = state.route === "Direct connection" ? "Direct" : state.route;
-  document.querySelector(".secure-dot").classList.toggle("connected",
-    Boolean(state.wireGuard?.connected) || state.proxyMode !== "direct");
+  const vpnConnected = Boolean(state.wireGuard?.connected);
+  const proxyActive = !vpnConnected && state.proxyMode !== "direct";
+  routeLabel.textContent = vpnConnected ? "VPN ON" : proxyActive ? "PROXY" : "VPN OFF";
+  const secureButton = $("secureButton");
+  secureButton.classList.toggle("vpn-connected", vpnConnected);
+  secureButton.classList.toggle("proxy-active", proxyActive);
+  secureButton.title = vpnConnected
+    ? "WireGuard VPN connected — open VPN controls"
+    : proxyActive
+      ? "Browser proxy active — this is not a VPN"
+      : "VPN off — open VPN controls";
+  secureButton.setAttribute("aria-label", secureButton.title);
+  const secureDot = document.querySelector(".secure-dot");
+  secureDot.classList.toggle("connected", vpnConnected);
+  secureDot.classList.toggle("proxy-active", proxyActive);
   document.querySelector(".browser-chrome").classList.toggle("private-mode", Boolean(state.isPrivate));
   updateBookmarkButton();
   updateWireGuardPanel();

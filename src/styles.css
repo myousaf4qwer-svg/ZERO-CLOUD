@@ -211,3 +211,8 @@ button { color: inherit; cursor: pointer; }
 .history-entry .history-open{flex:1;min-width:0}
 .bookmark-remove{border:1px solid rgba(255,119,126,.2);background:rgba(255,119,126,.05);color:#ff9da2;padding:7px 10px;border-radius:7px;font-size:9px}
 .bookmark-remove:hover{background:rgba(255,119,126,.12)}
+
+/* VPN toolbar status: green means a WireGuard tunnel, amber means proxy only. */
+.secure-pill.vpn-connected { border-color: rgba(83,224,194,.5); background: rgba(83,224,194,.12); color: #d4fff4; }
+.secure-pill.proxy-active { border-color: rgba(232,183,94,.42); background: rgba(232,183,94,.09); color: #f3d49d; }
+.secure-dot.proxy-active { background: #e8b75e; box-shadow: 0 0 10px rgba(232,183,94,.5); }

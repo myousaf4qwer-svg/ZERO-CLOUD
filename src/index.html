@@ -17,8 +17,8 @@
       <div class="tabs" id="tabs" role="tablist" aria-label="Browser tabs"></div>
       <button class="icon-button add-tab" id="newTab" title="New tab (Ctrl+T)" aria-label="New tab">+</button>
       <div class="top-actions">
-        <button class="secure-pill" id="secureButton" title="Secure Route settings">
-          <span class="secure-dot"></span><span id="routeLabel">Direct</span>
+        <button class="secure-pill vpn-pill" id="secureButton" title="VPN control — currently off" aria-label="VPN control — currently off" aria-haspopup="dialog" aria-controls="settingsBackdrop">
+          <span class="secure-dot"></span><span id="routeLabel">VPN OFF</span>
         </button>
         <button class="icon-button" id="downloadsButton" title="Open downloads" aria-label="Downloads">↓</button>
         <button class="icon-button" id="menuButton" title="Privacy and settings" aria-label="Settings">⋯</button>
@@ -70,7 +70,7 @@
 
       <div class="settings-tabs">
         <button class="settings-tab active" data-panel="searchPanel">Search</button>
-        <button class="settings-tab" data-panel="wireguardPanel">WireGuard VPN</button>
+        <button class="settings-tab" data-panel="wireguardPanel">VPN</button>
         <button class="settings-tab" data-panel="proxyPanel">Proxy</button>
       </div>
 
@@ -107,8 +107,8 @@
         <div class="route-card">
           <div class="route-icon">⌁</div>
           <div class="route-info">
-            <strong>System WireGuard tunnel</strong>
-            <span id="wgStatus">Checking Linux WireGuard support…</span>
+            <strong>WireGuard VPN control</strong>
+            <span id="wgStatus">Checking WireGuard support…</span>
           </div>
           <span class="status-indicator" id="wgIndicator"></span>
         </div>
@@ -124,10 +124,10 @@
           <button class="secondary-button" id="disconnectWgButton" disabled>Disconnect</button>
         </div>
         <div class="notice">
-          <strong>Use your own trusted VPN provider.</strong>
-          ZERO BROWSER does not supply VPN servers or subscriptions. Linux will ask for authorization. The WireGuard tunnel is managed by the operating system and may stay connected after the browser closes.
+          <strong>Connect your own trusted VPN service.</strong>
+          ZERO BROWSER does not sell VPN access or provide VPN servers. On Linux, import a provider-supplied WireGuard profile and approve the operating-system authorization prompt. A full-tunnel profile can route device traffic through the VPN, and the tunnel may remain active after the browser closes. Windows and macOS users must connect with the official WireGuard app; this browser will not display a false connected state.
         </div>
-        <p class="fine-print">Only import provider profiles you trust. Command-hook settings are rejected. This initial release does not provide a VPN kill switch or independent DNS-leak verification.</p>
+        <p class="fine-print">Only import provider profiles you trust. Command-hook settings are rejected. ZERO BROWSER does not provide a VPN kill switch or independently verify DNS leaks. Check your provider's instructions and verify the route after connecting.</p>
       </section>
 
       <section class="settings-content hidden" id="proxyPanel">
@@ -171,7 +171,7 @@
       </section>
 
       <div class="panel-footer">
-        <span>ZERO BROWSER <i>v0.4.1</i></span>
+        <span>ZERO BROWSER <i>v0.5.0</i></span>
         <span>Independent Security Office</span>
       </div>
     </section>

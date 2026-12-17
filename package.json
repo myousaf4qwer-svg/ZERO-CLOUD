@@ -1,0 +1,70 @@
+{
+  "name": "zero-browser",
+  "version": "0.1.0",
+  "description": "A ZERO LABS Chromium-powered desktop browser with WireGuard and proxy controls",
+  "productName": "ZERO BROWSER",
+  "main": "main.js",
+  "author": "ZERO LABS",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "check": "node --check main.js && node --check preload.js && node --check src/renderer.js",
+    "pack": "electron-builder --dir --publish never",
+    "dist": "electron-builder --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.1",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "com.zerolabs.zerobrowser",
+    "productName": "ZERO BROWSER",
+    "asar": true,
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "README.md",
+      "LICENSE",
+      "package.json"
+    ],
+    "artifactName": "ZERO-BROWSER-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "dist"
+    },
+    "linux": {
+      "category": "Network;WebBrowser;",
+      "target": [
+        "AppImage",
+        "deb"
+      ]
+    },
+    "deb": {
+      "depends": [
+        "libnss3",
+        "libatk1.0-0",
+        "libatk-bridge2.0-0",
+        "libgtk-3-0",
+        "libgbm1"
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.networking"
+    }
+  }
+}

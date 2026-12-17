@@ -197,3 +197,10 @@ button { color: inherit; cursor: pointer; }
 .history-open{display:grid;width:100%;gap:4px;text-align:left;background:transparent;border:0;padding:10px 12px;cursor:pointer}.history-open strong{font-size:10px;color:#e5eef2;font-weight:700}.history-open small{font-size:9px;color:#89a0ae;overflow-wrap:anywhere}
 .history-time{font-size:8px;color:#687e8b}.history-empty{padding:25px 14px;text-align:center;color:var(--muted);font-size:10px;line-height:1.6}
 @media(max-width:600px){.history-toolbar{flex-direction:column}.find-bar{right:8px;top:128px}}
+
+.extensions-panel{width:min(650px,calc(100vw - 34px))}
+.extension-list{display:grid;gap:8px;margin-top:14px}
+.extension-entry{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025)}
+.extension-info{display:grid;gap:4px;min-width:0;flex:1}
+.extension-info strong{font-size:10px;color:#e5eef2}
+.extension-info small{font-size:9px;color:var(--muted)}

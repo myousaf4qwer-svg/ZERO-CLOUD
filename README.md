@@ -13,6 +13,10 @@
 - Bookmarks stored locally in the app profile.
 - Download handling and a downloads-folder shortcut.
 - Search provider can be changed from the address bar; the selected provider is saved locally.
+- Branded new-tab dashboard with quick links and selected-engine search.
+- Private tabs use an in-memory session and are excluded from saved browsing history.
+- Local browsing history with filtering and clear-history controls.
+- Find-in-page, context menu, zoom controls and reopen-closed-tab shortcut.
 - Clear browser cache, cookies, and site storage.
 - Remote pages run without Node.js integration, with context isolation and Chromium sandboxing.
 - **WireGuard on Linux:** import a provider-supplied `.conf` profile and connect/disconnect through the OS authorization dialog (`pkexec` + `wg-quick`).
@@ -52,7 +56,7 @@ npm run dist
 
 Linux targets: AppImage, .deb and .rpm (Fedora users should choose RPM). Windows target: NSIS installer. macOS target: DMG.
 
-GitHub Actions also builds all three platform families when code is pushed to `main`. Tag a release with a version such as `v0.2.0` to create a GitHub Release containing the installers.
+GitHub Actions also builds all three platform families when code is pushed to `main`. Tag a release with a version such as `v0.3.0` to create a GitHub Release containing the installers.
 
 ## Install on Fedora
 

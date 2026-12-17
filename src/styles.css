@@ -204,3 +204,10 @@ button { color: inherit; cursor: pointer; }
 .extension-info{display:grid;gap:4px;min-width:0;flex:1}
 .extension-info strong{font-size:10px;color:#e5eef2}
 .extension-info small{font-size:9px;color:var(--muted)}
+
+.bookmarks-panel{width:min(700px,calc(100vw - 34px))}
+.bookmark-total{align-self:center;white-space:nowrap;color:var(--muted);font-size:9px}
+.history-entry{display:flex;align-items:center;gap:8px;padding-right:9px}
+.history-entry .history-open{flex:1;min-width:0}
+.bookmark-remove{border:1px solid rgba(255,119,126,.2);background:rgba(255,119,126,.05);color:#ff9da2;padding:7px 10px;border-radius:7px;font-size:9px}
+.bookmark-remove:hover{background:rgba(255,119,126,.12)}

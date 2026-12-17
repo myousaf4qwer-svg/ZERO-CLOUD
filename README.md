@@ -8,8 +8,11 @@
 
 - Chromium engine through Electron.
 - Multiple tabs, address/search bar, back/forward/reload/home controls.
+- Built-in search providers: Google, Bing, DuckDuckGo, Brave Search, Yahoo, Ecosia, Startpage, Qwant, Mojeek, Kagi, Swisscows, Yandex, Baidu, Naver, Wikipedia and YouTube.
+- Add up to 30 custom HTTPS search engines, including private SearXNG instances, with a `%s` search-term placeholder.
 - Bookmarks stored locally in the app profile.
 - Download handling and a downloads-folder shortcut.
+- Search provider can be changed from the address bar; the selected provider is saved locally.
 - Clear browser cache, cookies, and site storage.
 - Remote pages run without Node.js integration, with context isolation and Chromium sandboxing.
 - **WireGuard on Linux:** import a provider-supplied `.conf` profile and connect/disconnect through the OS authorization dialog (`pkexec` + `wg-quick`).

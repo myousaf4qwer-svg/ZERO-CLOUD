@@ -71,7 +71,7 @@ If your distribution's Node.js package is too old, install a current Node.js LTS
 npm run dist
 ```
 
-Linux targets: AppImage, .deb, .rpm, Arch `.pkg.tar.zst`, and `.tar.gz` portable archive. Windows targets: NSIS `.exe` and MSI installers. macOS targets: DMG and ZIP. Each desktop family is built for x64 and ARM64.
+Linux targets: AppImage, .deb, .rpm, Arch `.pkg.tar.zst`, and `.tar.gz` portable archive. Windows target: NSIS `.exe` installer. macOS targets: DMG and ZIP. Each desktop family is built for x64 and ARM64.
 
 GitHub Actions builds six desktop variants (Linux, Windows and macOS on both x64 and ARM64) when code is pushed to `main`, then publishes all generated packages and SHA-256 checksums in a GitHub Release. The release workflow automatically publishes the version in `package.json` (currently `v0.5.0`) after all six architecture builds succeed. Android and iOS are not supported by this Electron desktop application.
 

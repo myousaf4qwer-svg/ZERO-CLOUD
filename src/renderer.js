@@ -14,6 +14,8 @@ const historyBackdrop = $("historyBackdrop");
 const findBar = $("findBar");
 const findInput = $("findInput");
 const historyList = $("historyList");
+const bookmarksBackdrop = $("bookmarksBackdrop");
+const bookmarksManagerList = $("bookmarksManagerList");
 const extensionsBackdrop = $("extensionsBackdrop");
 const extensionList = $("extensionList");
 
@@ -298,6 +300,57 @@ function renderTabs() {
   }
 }
 
+function renderBookmarksManager(query = "") {
+  bookmarksManagerList.replaceChildren();
+  const normalized = query.trim().toLowerCase();
+  const visible = bookmarks.filter((item) =>
+    (item.title || "").toLowerCase().includes(normalized) || item.url.toLowerCase().includes(normalized)
+  );
+  $("bookmarkTotal").textContent = visible.length + " saved";
+  if (!visible.length) {
+    const empty = document.createElement("div");
+    empty.className = "history-empty";
+    empty.textContent = bookmarks.length ? "No bookmarks match your search." : "No bookmarks yet. Use the star in the address bar to save a page.";
+    bookmarksManagerList.append(empty);
+    return;
+  }
+  for (const item of visible) {
+    const row = document.createElement("div");
+    row.className = "history-entry";
+    const open = document.createElement("button");
+    open.className = "history-open";
+    open.type = "button";
+    const title = document.createElement("strong");
+    title.textContent = item.title || item.url;
+    const url = document.createElement("small");
+    url.textContent = item.url;
+    open.append(title,url);
+    open.addEventListener("click",()=>{api.navigate(item.url);closeBookmarksPanel();});
+    const remove = document.createElement("button");
+    remove.className = "bookmark-remove";
+    remove.type = "button";
+    remove.textContent = "Remove";
+    remove.addEventListener("click",()=>{
+      bookmarks = bookmarks.filter((saved)=>saved.url!==item.url);
+      saveBookmarks();
+      renderBookmarks();
+      renderBookmarksManager($("bookmarkSearch").value);
+      updateBookmarkButton();
+      showToast("Bookmark removed.");
+    });
+    row.append(open,remove);
+    bookmarksManagerList.append(row);
+  }
+}
+function openBookmarksPanel() {
+  closeMenu();
+  $("bookmarkSearch").value = "";
+  renderBookmarksManager();
+  bookmarksBackdrop.classList.remove("hidden");
+  $("bookmarkSearch").focus();
+}
+function closeBookmarksPanel() { bookmarksBackdrop.classList.add("hidden"); }
+
 function renderBookmarks() {
   bookmarkList.replaceChildren();
   for (const item of bookmarks.slice(0, 8)) {
@@ -541,6 +594,7 @@ $("bookmarkButton").addEventListener("click", addCurrentBookmark);
 $("addBookmarkShortcut").addEventListener("click", addCurrentBookmark);
 $("secureButton").addEventListener("click", () => openSettings("wireguardPanel"));
 $("secureMenuButton").addEventListener("click", () => openSettings("wireguardPanel"));
+$("bookmarksMenuButton").addEventListener("click", openBookmarksPanel);
 $("historyMenuButton").addEventListener("click", openHistoryPanel);
 $("extensionsMenuButton").addEventListener("click", openExtensionsPanel);
 $("privateTabMenuButton").addEventListener("click", () => {
@@ -554,6 +608,9 @@ $("menuButton").addEventListener("click", openMenu);
 $("closeSettings").addEventListener("click", closeSettings);
 $("closeMenu").addEventListener("click", closeMenu);
 $("closeHistory").addEventListener("click", closeHistoryPanel);
+$("closeBookmarks").addEventListener("click", closeBookmarksPanel);
+bookmarksBackdrop.addEventListener("click",(event)=>{if(event.target===bookmarksBackdrop)closeBookmarksPanel();});
+$("bookmarkSearch").addEventListener("input",()=>renderBookmarksManager($("bookmarkSearch").value));
 $("closeExtensions").addEventListener("click", closeExtensionsPanel);
 extensionsBackdrop.addEventListener("click", (event) => { if (event.target === extensionsBackdrop) closeExtensionsPanel(); });
 $("addExtensionButton").addEventListener("click", async () => {
@@ -700,10 +757,19 @@ api.onDownload((progress) => {
 });
 
 document.addEventListener("keydown", (event) => {
+  if (event.key === "F11") {
+    event.preventDefault();
+    api.toggleFullscreen();
+  }
+  if (event.key === "F12") {
+    event.preventDefault();
+    api.toggleDevTools();
+  }
   if (event.key === "Escape") {
     closeSettings();
     closeMenu();
     closeHistoryPanel();
+    closeBookmarksPanel();
     closeExtensionsPanel();
     closeFindBar();
   }

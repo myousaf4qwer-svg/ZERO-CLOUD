@@ -28,6 +28,7 @@ let proxyMode = "direct";
 let wireGuardProfilePath = null;
 let wireGuardInterface = null;
 let wireGuardBusy = false;
+let wireGuardAvailability = null;
 
 function isWebUrl(value) {
   try {
@@ -66,19 +67,29 @@ function getActiveTab() {
 }
 
 function wireGuardInstalled() {
+  if (wireGuardAvailability) return wireGuardAvailability;
   if (process.platform !== "linux") {
-    return { supported: false, detail: "Native WireGuard controls are currently available on Linux only." };
+    wireGuardAvailability = {
+      supported: false,
+      detail: "Native WireGuard controls are currently available on Linux only."
+    };
+    return wireGuardAvailability;
   }
   const wg = spawnSync("wg", ["--version"], { encoding: "utf8" });
   const quick = spawnSync("wg-quick", ["--version"], { encoding: "utf8" });
   const pkexec = spawnSync("pkexec", ["--version"], { encoding: "utf8" });
   if (wg.error || quick.error || pkexec.error) {
-    return {
+    wireGuardAvailability = {
       supported: false,
       detail: "Install wireguard-tools and PolicyKit (wg, wg-quick, and pkexec are required)."
     };
+  } else {
+    wireGuardAvailability = {
+      supported: true,
+      detail: "WireGuard tools detected. A trusted provider profile is required."
+    };
   }
-  return { supported: true, detail: "WireGuard tools detected. A trusted provider profile is required." };
+  return wireGuardAvailability;
 }
 
 function getWireGuardStatus() {
@@ -521,6 +532,14 @@ app.whenReady().then(() => {
       });
     });
   });
+
+  if (process.platform === "linux") {
+    const savedProfile = path.join(app.getPath("userData"), "wireguard", "zero-browser.conf");
+    if (fs.existsSync(savedProfile)) {
+      wireGuardProfilePath = savedProfile;
+      wireGuardInterface = "zero-browser";
+    }
+  }
 
   createWindow();
   app.on("activate", () => {

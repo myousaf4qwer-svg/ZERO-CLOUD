@@ -49,6 +49,13 @@
   </header>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="find-bar hidden" id="findBar" role="search">
+    <input id="findInput" placeholder="Find in page" aria-label="Find in page">
+    <span id="findCount" class="find-count"></span>
+    <button id="findPrevious" class="find-action" title="Previous match">↑</button>
+    <button id="findNext" class="find-action" title="Next match">↓</button>
+    <button id="closeFind" class="find-action" title="Close find bar">×</button>
+  </div>
 
   <div class="modal-backdrop hidden" id="settingsBackdrop">
     <section class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -164,7 +171,7 @@
       </section>
 
       <div class="panel-footer">
-        <span>ZERO BROWSER <i>v0.2.0</i></span>
+        <span>ZERO BROWSER <i>v0.3.0</i></span>
         <span>Independent Security Office</span>
       </div>
     </section>
@@ -176,11 +183,29 @@
         <div><div class="eyebrow">LOCAL CONTROLS</div><h2 id="menuTitle">Browser settings</h2></div>
         <button class="close-button" id="closeMenu" aria-label="Close settings">×</button>
       </div>
-      <button class="menu-item" id="clearDataButton"><span>⌫</span><div><strong>Clear browsing data</strong><small>Cache, cookies and site storage</small></div></button>
+      <button class="menu-item" id="historyMenuButton"><span>◷</span><div><strong>History</strong><small>Recently visited pages</small></div></button>
+      <button class="menu-item" id="privateTabMenuButton"><span>◐</span><div><strong>New private tab</strong><small>Separate temporary browsing session</small></div></button>
+      <button class="menu-item" id="findMenuButton"><span>⌕</span><div><strong>Find in page</strong><small>Search text on the current page</small></div></button>
+      <button class="menu-item" id="clearDataButton"><span>⌫</span><div><strong>Clear browsing data</strong><small>Cache, cookies, site storage and history</small></div></button>
       <button class="menu-item" id="downloadsMenuButton"><span>↓</span><div><strong>Downloads</strong><small>Open your downloads folder</small></div></button>
       <button class="menu-item" id="searchMenuButton"><span>⌕</span><div><strong>Search engines</strong><small>Choose or add a search provider</small></div></button>
       <button class="menu-item" id="secureMenuButton"><span>⌁</span><div><strong>Secure Route</strong><small>WireGuard and proxy settings</small></div></button>
       <div class="menu-footer">ZERO BROWSER · ZERO LABS</div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop hidden" id="historyBackdrop">
+    <section class="history-panel" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+      <div class="panel-heading compact">
+        <div><div class="eyebrow">LOCAL BROWSING DATA</div><h2 id="historyTitle">History</h2></div>
+        <button class="close-button" id="closeHistory" aria-label="Close history">×</button>
+      </div>
+      <div class="history-toolbar">
+        <input id="historySearch" class="field-control" placeholder="Search history" aria-label="Search history">
+        <button class="secondary-button" id="clearHistoryButton">Clear history</button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+      <div class="panel-footer"><span>Stored on this device</span><span>Private tabs are not saved</span></div>
     </section>
   </div>
 

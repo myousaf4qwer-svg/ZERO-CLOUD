@@ -342,7 +342,18 @@ function createTab(address = INTERNAL_HOME, background = false, isPrivate = fals
   });
 
   contents.on("before-input-event", (event, input) => {
-    if (input.type !== "keyDown" || (!input.control && !input.meta)) return;
+    if (input.type !== "keyDown") return;
+    if (input.key === "F11") {
+      event.preventDefault();
+      if (mainWindow && !mainWindow.isDestroyed()) mainWindow.setFullScreen(!mainWindow.isFullScreen());
+      return;
+    }
+    if (input.key === "F12") {
+      event.preventDefault();
+      contents.toggleDevTools();
+      return;
+    }
+    if (!input.control && !input.meta) return;
     const key = String(input.key || "").toLowerCase();
     if (input.shift && key === "n") {
       event.preventDefault();
@@ -593,6 +604,17 @@ ipcMain.handle("browser:stop-find", () => {
   const tab = getActiveTab();
   if (tab) tab.view.webContents.stopFindInPage("clearSelection");
   return { ok: true };
+});
+ipcMain.handle("browser:toggle-fullscreen", () => {
+  if (!mainWindow || mainWindow.isDestroyed()) return false;
+  mainWindow.setFullScreen(!mainWindow.isFullScreen());
+  return mainWindow.isFullScreen();
+});
+ipcMain.handle("browser:toggle-devtools", () => {
+  const tab = getActiveTab();
+  if (!tab) return false;
+  tab.view.webContents.toggleDevTools();
+  return true;
 });
 ipcMain.handle("browser:extensions", () => listBrowserExtensions());
 ipcMain.handle("browser:load-extension", async () => {

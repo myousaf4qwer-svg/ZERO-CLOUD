@@ -1,8 +1,8 @@
 ## Official website
 
-**ZERO BROWSER website:** https://myousaf4qwer-svg.github.io/ZERO-CLOUD/
+**ZERO BROWSER website:** https://myousaf4qwer-svg.github.io/zero-labs/zero-browser/
 
-The website is deployed from the `site/` directory using GitHub Pages. Desktop installers are published to [GitHub Releases](https://github.com/myousaf4qwer-svg/ZERO-CLOUD/releases/latest) after the Linux, Windows and macOS builds complete.
+The public download page is published inside the existing ZERO LABS GitHub Pages site at `zero-browser/` and linked from the ZERO LABS navigation. The standalone source copy is kept in `site/`. Desktop installers are published to [GitHub Releases](https://github.com/myousaf4qwer-svg/ZERO-CLOUD/releases/latest) after Linux, Windows and macOS builds complete.
 
 # ZERO BROWSER
 
@@ -10,15 +10,13 @@ The website is deployed from the `site/` directory using GitHub Pages. Desktop i
 
 > ZERO BROWSER is an independent browser project. It is not Google Chrome and is not affiliated with Google.
 
-## Publish the website
+## Website publication
 
-The static download site is in `site/` and is deployed by `.github/workflows/pages.yml`.
+The ZERO BROWSER download site is hosted as a dedicated subpage of the existing ZERO LABS website:
 
-**One-time GitHub setting:** open this repository's **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**, then open **Actions → Deploy ZERO BROWSER website → Run workflow**. GitHub Pages must be enabled for this repository before the deployment action can publish it.
+https://myousaf4qwer-svg.github.io/zero-labs/zero-browser/
 
-Expected public URL: https://myousaf4qwer-svg.github.io/ZERO-CLOUD/
-
-The download page reads the latest GitHub Release and lists matching RPM, AppImage, DEB, EXE and DMG assets. The release pipeline publishes installer files after all three platform build jobs have succeeded.
+The ZERO LABS navigation links to the browser page. Its download panel reads the latest public GitHub Release and lists available RPM, AppImage, DEB, EXE and DMG assets. A source copy of the static page is maintained in `site/`.
 
 ## What is included
 

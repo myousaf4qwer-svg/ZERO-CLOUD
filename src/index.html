@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self';">
+  <title>ZERO BROWSER</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="browser-chrome">
+    <div class="tab-row">
+      <div class="brand" aria-label="ZERO BROWSER">
+        <div class="brand-mark">Z</div>
+        <div class="brand-name"><strong>ZERO</strong><span>BROWSER</span></div>
+      </div>
+      <div class="tabs" id="tabs" role="tablist" aria-label="Browser tabs"></div>
+      <button class="icon-button add-tab" id="newTab" title="New tab (Ctrl+T)" aria-label="New tab">+</button>
+      <div class="top-actions">
+        <button class="secure-pill" id="secureButton" title="Secure Route settings">
+          <span class="secure-dot"></span><span id="routeLabel">Direct</span>
+        </button>
+        <button class="icon-button" id="downloadsButton" title="Open downloads" aria-label="Downloads">↓</button>
+        <button class="icon-button" id="menuButton" title="Privacy and settings" aria-label="Settings">⋯</button>
+      </div>
+    </div>
+
+    <div class="navigation-row">
+      <button class="nav-button" id="backButton" title="Back" aria-label="Back">‹</button>
+      <button class="nav-button" id="forwardButton" title="Forward" aria-label="Forward">›</button>
+      <button class="nav-button" id="reloadButton" title="Reload" aria-label="Reload">↻</button>
+      <button class="nav-button" id="homeButton" title="Home" aria-label="Home">⌂</button>
+      <form class="address-form" id="addressForm">
+        <span class="address-shield" title="Connection security">⌑</span>
+        <input id="addressBar" autocomplete="off" autocapitalize="off" spellcheck="false"
+          placeholder="Search Google or enter an address" aria-label="Search or enter website address">
+        <button class="bookmark-button" id="bookmarkButton" type="button" title="Bookmark this page" aria-label="Bookmark page">☆</button>
+      </form>
+      <button class="profile-button" id="profileButton" title="ZERO BROWSER profile">Z</button>
+    </div>
+
+    <div class="bookmark-row">
+      <span class="bookmark-label">BOOKMARKS</span>
+      <div id="bookmarkList" class="bookmark-list"></div>
+      <button id="addBookmarkShortcut" class="bookmark-add" title="Bookmark current page">＋</button>
+    </div>
+    <div class="loading-track" id="loadingTrack"><span></span></div>
+  </header>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="modal-backdrop hidden" id="settingsBackdrop">
+    <section class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="panel-heading">
+        <div>
+          <div class="eyebrow">ZERO LABS · NETWORK CONTROL</div>
+          <h1 id="settingsTitle">Secure Route</h1>
+          <p>Choose how ZERO BROWSER connects to the internet.</p>
+        </div>
+        <button class="close-button" id="closeSettings" aria-label="Close settings">×</button>
+      </div>
+
+      <div class="settings-tabs">
+        <button class="settings-tab active" data-panel="wireguardPanel">WireGuard VPN</button>
+        <button class="settings-tab" data-panel="proxyPanel">Browser proxy</button>
+      </div>
+
+      <section class="settings-content" id="wireguardPanel">
+        <div class="route-card">
+          <div class="route-icon">⌁</div>
+          <div class="route-info">
+            <strong>System WireGuard tunnel</strong>
+            <span id="wgStatus">Checking Linux WireGuard support…</span>
+          </div>
+          <span class="status-indicator" id="wgIndicator"></span>
+        </div>
+        <div class="profile-row">
+          <div>
+            <span class="field-label">VPN PROFILE</span>
+            <p id="wgProfileName">No profile imported</p>
+          </div>
+          <button class="secondary-button" id="importWgButton">Import .conf</button>
+        </div>
+        <div class="button-row">
+          <button class="primary-button" id="connectWgButton" disabled>Connect VPN</button>
+          <button class="secondary-button" id="disconnectWgButton" disabled>Disconnect</button>
+        </div>
+        <div class="notice">
+          <strong>Use your own trusted VPN provider.</strong>
+          ZERO BROWSER does not supply VPN servers or subscriptions. Linux will ask for authorization. The WireGuard tunnel is managed by the operating system and may stay connected after the browser closes.
+        </div>
+        <p class="fine-print">Only import provider profiles you trust. Command-hook settings are rejected. This initial release does not provide a VPN kill switch or independent DNS-leak verification.</p>
+      </section>
+
+      <section class="settings-content hidden" id="proxyPanel">
+        <div class="route-card">
+          <div class="route-icon">⇄</div>
+          <div class="route-info">
+            <strong>Browser-only proxy</strong>
+            <span>Routes this browser's web traffic through a proxy endpoint.</span>
+          </div>
+        </div>
+        <label class="field-label" for="proxyType">PROXY TYPE</label>
+        <select id="proxyType" class="field-control">
+          <option value="http">HTTP / HTTPS proxy</option>
+          <option value="socks5">SOCKS5 proxy</option>
+          <option value="direct">Direct connection (off)</option>
+        </select>
+        <div class="field-grid">
+          <div>
+            <label class="field-label" for="proxyHost">HOST / IP ADDRESS</label>
+            <input class="field-control" id="proxyHost" placeholder="proxy.example.com">
+          </div>
+          <div>
+            <label class="field-label" for="proxyPort">PORT</label>
+            <input class="field-control" id="proxyPort" inputmode="numeric" placeholder="8080">
+          </div>
+        </div>
+        <div class="field-grid">
+          <div>
+            <label class="field-label" for="proxyUsername">USERNAME (OPTIONAL)</label>
+            <input class="field-control" id="proxyUsername" autocomplete="off" placeholder="Username">
+          </div>
+          <div>
+            <label class="field-label" for="proxyPassword">PASSWORD (OPTIONAL)</label>
+            <input class="field-control" id="proxyPassword" type="password" autocomplete="new-password" placeholder="Not saved">
+          </div>
+        </div>
+        <button class="primary-button full-width" id="applyProxyButton">Apply proxy settings</button>
+        <div class="notice subtle-notice">
+          A proxy is not a VPN. It does not automatically protect other apps on your computer. Credentials stay in memory for this app session and are not saved to bookmarks or local storage.
+        </div>
+      </section>
+
+      <div class="panel-footer">
+        <span>ZERO BROWSER <i>v0.1.0</i></span>
+        <span>Independent Security Office</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop hidden" id="menuBackdrop">
+    <section class="menu-panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+      <div class="panel-heading compact">
+        <div><div class="eyebrow">LOCAL CONTROLS</div><h2 id="menuTitle">Browser settings</h2></div>
+        <button class="close-button" id="closeMenu" aria-label="Close settings">×</button>
+      </div>
+      <button class="menu-item" id="clearDataButton"><span>⌫</span><div><strong>Clear browsing data</strong><small>Cache, cookies and site storage</small></div></button>
+      <button class="menu-item" id="downloadsMenuButton"><span>↓</span><div><strong>Downloads</strong><small>Open your downloads folder</small></div></button>
+      <button class="menu-item" id="secureMenuButton"><span>⌁</span><div><strong>Secure Route</strong><small>WireGuard and proxy settings</small></div></button>
+      <div class="menu-footer">ZERO BROWSER · ZERO LABS</div>
+    </section>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

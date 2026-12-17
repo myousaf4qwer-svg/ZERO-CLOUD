@@ -59,6 +59,7 @@ let toastTimer = null;
 let bookmarks = loadBookmarks();
 let customSearchEngines = loadCustomSearchEngines();
 let selectedSearchEngineId = localStorage.getItem("zero-browser-search-engine") || "google";
+let lastConfiguredHomeTabId = null;
 
 function loadBookmarks() {
   try {
@@ -287,6 +288,10 @@ function updateWireGuardPanel() {
 
 function renderState(state) {
   browserState = state;
+  if (state.isNewTab && lastConfiguredHomeTabId !== state.activeTabId) {
+    lastConfiguredHomeTabId = state.activeTabId;
+    api.home(getSelectedSearchEngine()).catch(() => {});
+  }
   renderTabs();
   if (document.activeElement !== addressBar) addressBar.value = state.url || "";
   $("backButton").disabled = !state.canGoBack;
@@ -439,10 +444,12 @@ $("addressForm").addEventListener("submit", async (event) => {
 
 searchEngineSelect.addEventListener("change", () => {
   saveSelectedSearchEngine(searchEngineSelect.value);
+  if (browserState?.isNewTab) api.home(getSelectedSearchEngine()).catch(() => {});
   showToast("Search engine: " + getSelectedSearchEngine().name);
 });
 $("defaultSearchEngine").addEventListener("change", () => {
   saveSelectedSearchEngine($("defaultSearchEngine").value);
+  if (browserState?.isNewTab) api.home(getSelectedSearchEngine()).catch(() => {});
   showToast("Default search engine updated.");
 });
 
@@ -600,6 +607,11 @@ $("clearDataButton").addEventListener("click", async () => {
 });
 
 api.onState(renderState);
+api.onFindResult((result) => {
+  $("findCount").textContent = result.totalMatches
+    ? String(result.activeMatchOrdinal) + "/" + String(result.totalMatches)
+    : "No matches";
+});
 api.onShortcut((shortcut) => {
   if (shortcut === "focus-address") {
     addressBar.focus();

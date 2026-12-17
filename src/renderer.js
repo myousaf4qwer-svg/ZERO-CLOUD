@@ -10,6 +10,10 @@ const routeLabel = $("routeLabel");
 const toast = $("toast");
 const settingsBackdrop = $("settingsBackdrop");
 const menuBackdrop = $("menuBackdrop");
+const historyBackdrop = $("historyBackdrop");
+const findBar = $("findBar");
+const findInput = $("findInput");
+const historyList = $("historyList");
 
 const BUILTIN_SEARCH_ENGINES = [
   { id: "google", name: "Google", template: "https://www.google.com/search?q=%s", home: "https://www.google.com/" },
@@ -34,7 +38,20 @@ const BUILTIN_SEARCH_ENGINES = [
   { id: "github", name: "GitHub", template: "https://github.com/search?q=%s", home: "https://github.com/", group: "specialty" },
   { id: "reddit", name: "Reddit", template: "https://www.reddit.com/search/?q=%s", home: "https://www.reddit.com/", group: "specialty" },
   { id: "stackoverflow", name: "Stack Overflow", template: "https://stackoverflow.com/search?q=%s", home: "https://stackoverflow.com/", group: "specialty" },
-  { id: "openverse", name: "Openverse", template: "https://openverse.org/search/?q=%s", home: "https://openverse.org/", group: "specialty" }
+  { id: "openverse", name: "Openverse", template: "https://openverse.org/search/?q=%s", home: "https://openverse.org/", group: "specialty" },
+  { id: "aol", name: "AOL Search", template: "https://search.aol.com/aol/search?q=%s", home: "https://search.aol.com/", group: "specialty" },
+  { id: "ask", name: "Ask.com", template: "https://www.ask.com/web?q=%s", home: "https://www.ask.com/", group: "specialty" },
+  { id: "metager", name: "MetaGer", template: "https://metager.org/meta/meta.ger3?eingabe=%s", home: "https://metager.org/", group: "specialty" },
+  { id: "sogou", name: "Sogou", template: "https://www.sogou.com/web?query=%s", home: "https://www.sogou.com/", group: "specialty" },
+  { id: "seznam", name: "Seznam", template: "https://search.seznam.cz/?q=%s", home: "https://www.seznam.cz/", group: "specialty" },
+  { id: "yep", name: "Yep", template: "https://yep.com/web?q=%s", home: "https://yep.com/", group: "specialty" },
+  { id: "pubmed", name: "PubMed", template: "https://pubmed.ncbi.nlm.nih.gov/?term=%s", home: "https://pubmed.ncbi.nlm.nih.gov/", group: "specialty" },
+  { id: "arxiv", name: "arXiv", template: "https://arxiv.org/search/?query=%s&searchtype=all", home: "https://arxiv.org/", group: "specialty" },
+  { id: "mdn", name: "MDN", template: "https://developer.mozilla.org/en-US/search?q=%s", home: "https://developer.mozilla.org/", group: "specialty" },
+  { id: "npm", name: "npm", template: "https://www.npmjs.com/search?q=%s", home: "https://www.npmjs.com/", group: "specialty" },
+  { id: "gitlab", name: "GitLab", template: "https://gitlab.com/search?search=%s", home: "https://gitlab.com/", group: "specialty" },
+  { id: "archive", name: "Internet Archive", template: "https://archive.org/search?query=%s", home: "https://archive.org/", group: "specialty" },
+  { id: "openstreetmap", name: "OpenStreetMap", template: "https://www.openstreetmap.org/search?query=%s", home: "https://www.openstreetmap.org/", group: "specialty" }
 ];
 
 let browserState = null;
@@ -208,7 +225,7 @@ function renderTabs() {
   if (!browserState) return;
   for (const tab of browserState.tabs) {
     const button = document.createElement("button");
-    button.className = "tab" + (tab.active ? " active" : "");
+    button.className = "tab" + (tab.active ? " active" : "") + (tab.private ? " private-tab" : "");
     button.type = "button";
     button.title = tab.url || tab.title;
     button.setAttribute("role", "tab");
@@ -216,7 +233,7 @@ function renderTabs() {
 
     const favicon = document.createElement("span");
     favicon.className = "tab-favicon";
-    favicon.textContent = tab.loading ? "…" : "Z";
+    favicon.textContent = tab.loading ? "…" : (tab.private ? "◐" : "Z");
 
     const title = document.createElement("span");
     title.className = "tab-title";
@@ -278,6 +295,7 @@ function renderState(state) {
   routeLabel.textContent = state.route === "Direct connection" ? "Direct" : state.route;
   document.querySelector(".secure-dot").classList.toggle("connected",
     Boolean(state.wireGuard?.connected) || state.proxyMode !== "direct");
+  document.querySelector(".browser-chrome").classList.toggle("private-mode", Boolean(state.isPrivate));
   updateBookmarkButton();
   updateWireGuardPanel();
 }
@@ -360,6 +378,56 @@ function openMenu() {
   menuBackdrop.classList.remove("hidden");
 }
 
+function openFindBar() {
+  findBar.classList.remove("hidden");
+  findInput.focus();
+  findInput.select();
+}
+function closeFindBar() {
+  findBar.classList.add("hidden");
+  findInput.value = "";
+  $("findCount").textContent = "";
+  api.stopFindInPage();
+}
+function renderHistory(entries) {
+  historyList.replaceChildren();
+  if (!entries.length) {
+    const empty = document.createElement("div");
+    empty.className = "history-empty";
+    empty.textContent = "No browsing history yet. Pages opened in private tabs are not recorded.";
+    historyList.append(empty);
+    return;
+  }
+  for (const item of entries) {
+    const row = document.createElement("div");
+    row.className = "history-entry";
+    const content = document.createElement("button");
+    content.className = "history-open";
+    content.type = "button";
+    const title = document.createElement("strong");
+    title.textContent = item.title || item.url;
+    const url = document.createElement("small");
+    url.textContent = item.url;
+    const when = document.createElement("span");
+    when.className = "history-time";
+    const date = new Date(item.visitedAt);
+    when.textContent = Number.isNaN(date.getTime()) ? "" : date.toLocaleString();
+    content.append(title,url,when);
+    content.addEventListener("click", () => { api.navigate(item.url); closeHistoryPanel(); });
+    row.append(content);
+    historyList.append(row);
+  }
+}
+async function openHistoryPanel() {
+  closeMenu();
+  const entries = await api.getHistory();
+  renderHistory(entries);
+  historyBackdrop.classList.remove("hidden");
+  $("historySearch").value = "";
+  $("historySearch").focus();
+}
+function closeHistoryPanel() { historyBackdrop.classList.add("hidden"); }
+
 function closeMenu() {
   menuBackdrop.classList.add("hidden");
 }
@@ -413,20 +481,52 @@ $("addCustomEngineButton").addEventListener("click", () => {
   }
 });
 
-$("newTab").addEventListener("click", () => api.newTab(getSelectedSearchEngine().home));
+$("newTab").addEventListener("click", () => api.newTab({ url: "zero://home", searchEngine: getSelectedSearchEngine() }));
 $("backButton").addEventListener("click", () => api.back());
 $("forwardButton").addEventListener("click", () => api.forward());
 $("reloadButton").addEventListener("click", () => api.reload());
-$("homeButton").addEventListener("click", () => api.navigate(getSelectedSearchEngine().home));
+$("homeButton").addEventListener("click", () => api.home(getSelectedSearchEngine()));
 $("downloadsButton").addEventListener("click", () => api.openDownloads());
 $("bookmarkButton").addEventListener("click", addCurrentBookmark);
 $("addBookmarkShortcut").addEventListener("click", addCurrentBookmark);
 $("secureButton").addEventListener("click", () => openSettings("wireguardPanel"));
 $("secureMenuButton").addEventListener("click", () => openSettings("wireguardPanel"));
+$("historyMenuButton").addEventListener("click", openHistoryPanel);
+$("privateTabMenuButton").addEventListener("click", () => {
+  closeMenu();
+  api.newTab({ url: "zero://home", private: true, searchEngine: getSelectedSearchEngine() });
+  showToast("Private tab opened. Its history and cookies are kept separate.");
+});
+$("findMenuButton").addEventListener("click", () => { closeMenu(); openFindBar(); });
 $("searchMenuButton").addEventListener("click", () => openSettings("searchPanel"));
 $("menuButton").addEventListener("click", openMenu);
 $("closeSettings").addEventListener("click", closeSettings);
 $("closeMenu").addEventListener("click", closeMenu);
+$("closeHistory").addEventListener("click", closeHistoryPanel);
+historyBackdrop.addEventListener("click", (event) => { if (event.target === historyBackdrop) closeHistoryPanel(); });
+$("historySearch").addEventListener("input", async () => {
+  const query = $("historySearch").value.trim().toLowerCase();
+  const entries = await api.getHistory();
+  renderHistory(entries.filter((item) =>
+    (item.title || "").toLowerCase().includes(query) || item.url.toLowerCase().includes(query)
+  ));
+});
+$("clearHistoryButton").addEventListener("click", async () => {
+  await api.clearHistory();
+  renderHistory([]);
+  showToast("Browsing history cleared.");
+});
+$("closeFind").addEventListener("click", closeFindBar);
+$("findInput").addEventListener("input", () => api.findInPage(findInput.value, { forward: true, findNext: false }));
+$("findNext").addEventListener("click", () => api.findInPage(findInput.value, { forward: true, findNext: true }));
+$("findPrevious").addEventListener("click", () => api.findInPage(findInput.value, { forward: false, findNext: true }));
+$("findInput").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    api.findInPage(findInput.value, { forward: !event.shiftKey, findNext: true });
+  }
+  if (event.key === "Escape") closeFindBar();
+});
 $("downloadsMenuButton").addEventListener("click", async () => {
   closeMenu();
   await api.openDownloads();
@@ -496,7 +596,7 @@ $("applyProxyButton").addEventListener("click", async () => {
 $("clearDataButton").addEventListener("click", async () => {
   closeMenu();
   const result = await api.clearData();
-  showToast(result?.ok ? "Cache, cookies and site storage cleared." : "Could not clear all browser data.");
+  showToast(result?.ok ? "Cache, cookies, site storage and history cleared." : "Could not clear all browser data.");
 });
 
 api.onState(renderState);
@@ -505,7 +605,14 @@ api.onShortcut((shortcut) => {
     addressBar.focus();
     addressBar.select();
   } else if (shortcut === "new-tab") {
-    api.newTab(getSelectedSearchEngine().home);
+    api.newTab({ url: "zero://home", searchEngine: getSelectedSearchEngine() });
+  } else if (shortcut === "private-new-tab") {
+    api.newTab({ url: "zero://home", private: true, searchEngine: getSelectedSearchEngine() });
+    showToast("Private tab opened.");
+  } else if (shortcut === "reopen-closed-tab") {
+    api.reopenClosedTab();
+  } else if (shortcut === "find") {
+    openFindBar();
   } else if (shortcut === "close-tab") {
     if (browserState?.activeTabId) api.closeTab(browserState.activeTabId);
   } else if (shortcut === "reload") {
@@ -532,6 +639,13 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
     closeSettings();
     closeMenu();
+    closeHistoryPanel();
+    closeFindBar();
+  }
+  if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === "n") {
+    event.preventDefault();
+    api.newTab({ url: "zero://home", private: true, searchEngine: getSelectedSearchEngine() });
+    return;
   }
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "l") {
     event.preventDefault();

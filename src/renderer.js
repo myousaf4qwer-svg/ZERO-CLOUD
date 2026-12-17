@@ -14,6 +14,8 @@ const historyBackdrop = $("historyBackdrop");
 const findBar = $("findBar");
 const findInput = $("findInput");
 const historyList = $("historyList");
+const extensionsBackdrop = $("extensionsBackdrop");
+const extensionList = $("extensionList");
 
 const BUILTIN_SEARCH_ENGINES = [
   { id: "google", name: "Google", template: "https://www.google.com/search?q=%s", home: "https://www.google.com/" },
@@ -213,6 +215,47 @@ function renderCustomSearchEngineList() {
     list.append(row);
   }
 }
+
+async function renderExtensions() {
+  extensionList.replaceChildren();
+  let items = [];
+  try { items = await api.getExtensions(); } catch {}
+  if (!items.length) {
+    const empty = document.createElement("div");
+    empty.className = "history-empty";
+    empty.textContent = "No extensions loaded. Add a trusted unpacked Chromium extension folder to get started.";
+    extensionList.append(empty);
+    return;
+  }
+  for (const extension of items) {
+    const row = document.createElement("div");
+    row.className = "extension-entry";
+    const info = document.createElement("div");
+    info.className = "extension-info";
+    const name = document.createElement("strong");
+    name.textContent = extension.name || "Unnamed extension";
+    const version = document.createElement("small");
+    version.textContent = "Version " + (extension.version || "unknown");
+    info.append(name, version);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove-engine-button";
+    remove.textContent = "Remove";
+    remove.addEventListener("click", async () => {
+      const result = await api.removeExtension(extension.id);
+      showToast(result?.message || (result?.ok ? "Extension removed." : "Could not remove extension."));
+      await renderExtensions();
+    });
+    row.append(info, remove);
+    extensionList.append(row);
+  }
+}
+async function openExtensionsPanel() {
+  closeMenu();
+  extensionsBackdrop.classList.remove("hidden");
+  await renderExtensions();
+}
+function closeExtensionsPanel() { extensionsBackdrop.classList.add("hidden"); }
 
 function showToast(message) {
   toast.textContent = String(message || "");
@@ -499,6 +542,7 @@ $("addBookmarkShortcut").addEventListener("click", addCurrentBookmark);
 $("secureButton").addEventListener("click", () => openSettings("wireguardPanel"));
 $("secureMenuButton").addEventListener("click", () => openSettings("wireguardPanel"));
 $("historyMenuButton").addEventListener("click", openHistoryPanel);
+$("extensionsMenuButton").addEventListener("click", openExtensionsPanel);
 $("privateTabMenuButton").addEventListener("click", () => {
   closeMenu();
   api.newTab({ url: "zero://home", private: true, searchEngine: getSelectedSearchEngine() });
@@ -510,6 +554,14 @@ $("menuButton").addEventListener("click", openMenu);
 $("closeSettings").addEventListener("click", closeSettings);
 $("closeMenu").addEventListener("click", closeMenu);
 $("closeHistory").addEventListener("click", closeHistoryPanel);
+$("closeExtensions").addEventListener("click", closeExtensionsPanel);
+extensionsBackdrop.addEventListener("click", (event) => { if (event.target === extensionsBackdrop) closeExtensionsPanel(); });
+$("addExtensionButton").addEventListener("click", async () => {
+  const result = await api.loadExtension();
+  if (result?.ok) showToast(result.message);
+  else if (!result?.cancelled) showToast(result?.message || "Could not load extension.");
+  await renderExtensions();
+});
 historyBackdrop.addEventListener("click", (event) => { if (event.target === historyBackdrop) closeHistoryPanel(); });
 $("historySearch").addEventListener("input", async () => {
   const query = $("historySearch").value.trim().toLowerCase();
@@ -652,6 +704,7 @@ document.addEventListener("keydown", (event) => {
     closeSettings();
     closeMenu();
     closeHistoryPanel();
+    closeExtensionsPanel();
     closeFindBar();
   }
   if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === "n") {

@@ -32,8 +32,9 @@
       <button class="nav-button" id="homeButton" title="Home" aria-label="Home">⌂</button>
       <form class="address-form" id="addressForm">
         <span class="address-shield" title="Connection security">⌑</span>
+        <select id="searchEngineSelect" class="search-engine-select" aria-label="Search engine" title="Choose your search engine"></select>
         <input id="addressBar" autocomplete="off" autocapitalize="off" spellcheck="false"
-          placeholder="Search Google or enter an address" aria-label="Search or enter website address">
+          placeholder="Search or enter a website address" aria-label="Search or enter website address">
         <button class="bookmark-button" id="bookmarkButton" type="button" title="Bookmark this page" aria-label="Bookmark page">☆</button>
       </form>
       <button class="profile-button" id="profileButton" title="ZERO BROWSER profile">Z</button>
@@ -53,19 +54,49 @@
     <section class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="panel-heading">
         <div>
-          <div class="eyebrow">ZERO LABS · NETWORK CONTROL</div>
-          <h1 id="settingsTitle">Secure Route</h1>
-          <p>Choose how ZERO BROWSER connects to the internet.</p>
+          <div class="eyebrow">ZERO LABS · BROWSER SETTINGS</div>
+          <h1 id="settingsTitle">Browser settings</h1>
+          <p>Choose your search engine and manage network connections.</p>
         </div>
         <button class="close-button" id="closeSettings" aria-label="Close settings">×</button>
       </div>
 
       <div class="settings-tabs">
-        <button class="settings-tab active" data-panel="wireguardPanel">WireGuard VPN</button>
-        <button class="settings-tab" data-panel="proxyPanel">Browser proxy</button>
+        <button class="settings-tab active" data-panel="searchPanel">Search</button>
+        <button class="settings-tab" data-panel="wireguardPanel">WireGuard VPN</button>
+        <button class="settings-tab" data-panel="proxyPanel">Proxy</button>
       </div>
 
-      <section class="settings-content" id="wireguardPanel">
+      <section class="settings-content" id="searchPanel">
+        <div class="route-card">
+          <div class="route-icon">⌕</div>
+          <div class="route-info">
+            <strong>Choose your search engine</strong>
+            <span>Use a different provider any time from the address bar.</span>
+          </div>
+        </div>
+        <label class="field-label" for="defaultSearchEngine">DEFAULT SEARCH ENGINE</label>
+        <select id="defaultSearchEngine" class="field-control"></select>
+        <div class="search-provider-note">
+          Includes major global search providers plus Wikipedia and YouTube search. Providers are independent services; their own privacy policies apply.
+        </div>
+        <div class="settings-divider"></div>
+        <div class="custom-engine-heading">
+          <div>
+            <strong>Add a custom search engine</strong>
+            <p>Works with private SearXNG instances and other search sites.</p>
+          </div>
+        </div>
+        <label class="field-label" for="customEngineName">ENGINE NAME</label>
+        <input id="customEngineName" class="field-control" placeholder="My SearXNG">
+        <label class="field-label" for="customEngineTemplate">SEARCH URL TEMPLATE</label>
+        <input id="customEngineTemplate" class="field-control" placeholder="https://search.example.com/search?q=%s">
+        <p class="fine-print">The template must use HTTPS and include exactly one <code>%s</code> placeholder for the encoded search phrase. HTTP is allowed only for localhost.</p>
+        <button class="primary-button full-width" id="addCustomEngineButton">Add search engine</button>
+        <div class="custom-engine-list" id="customEngineList"></div>
+      </section>
+
+      <section class="settings-content hidden" id="wireguardPanel">
         <div class="route-card">
           <div class="route-icon">⌁</div>
           <div class="route-info">
@@ -147,6 +178,7 @@
       </div>
       <button class="menu-item" id="clearDataButton"><span>⌫</span><div><strong>Clear browsing data</strong><small>Cache, cookies and site storage</small></div></button>
       <button class="menu-item" id="downloadsMenuButton"><span>↓</span><div><strong>Downloads</strong><small>Open your downloads folder</small></div></button>
+      <button class="menu-item" id="searchMenuButton"><span>⌕</span><div><strong>Search engines</strong><small>Choose or add a search provider</small></div></button>
       <button class="menu-item" id="secureMenuButton"><span>⌁</span><div><strong>Secure Route</strong><small>WireGuard and proxy settings</small></div></button>
       <div class="menu-footer">ZERO BROWSER · ZERO LABS</div>
     </section>

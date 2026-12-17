@@ -171,7 +171,7 @@
       </section>
 
       <div class="panel-footer">
-        <span>ZERO BROWSER <i>v0.4.0</i></span>
+        <span>ZERO BROWSER <i>v0.4.1</i></span>
         <span>Independent Security Office</span>
       </div>
     </section>
@@ -183,6 +183,7 @@
         <div><div class="eyebrow">LOCAL CONTROLS</div><h2 id="menuTitle">Browser settings</h2></div>
         <button class="close-button" id="closeMenu" aria-label="Close settings">×</button>
       </div>
+      <button class="menu-item" id="bookmarksMenuButton"><span>☆</span><div><strong>Bookmarks</strong><small>View and manage saved pages</small></div></button>
       <button class="menu-item" id="historyMenuButton"><span>◷</span><div><strong>History</strong><small>Recently visited pages</small></div></button>
       <button class="menu-item" id="extensionsMenuButton"><span>▧</span><div><strong>Extensions</strong><small>Manage unpacked Chromium extensions</small></div></button>
       <button class="menu-item" id="privateTabMenuButton"><span>◐</span><div><strong>New private tab</strong><small>Separate temporary browsing session</small></div></button>
@@ -223,6 +224,21 @@
       <button class="primary-button full-width" id="addExtensionButton">＋ Add unpacked extension</button>
       <div id="extensionList" class="extension-list"></div>
       <div class="panel-footer"><span>Normal browsing profile only</span><span>Install only extensions you trust</span></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop hidden" id="bookmarksBackdrop">
+    <section class="history-panel bookmarks-panel" role="dialog" aria-modal="true" aria-labelledby="bookmarksTitle">
+      <div class="panel-heading compact">
+        <div><div class="eyebrow">YOUR SAVED PAGES</div><h2 id="bookmarksTitle">Bookmarks</h2></div>
+        <button class="close-button" id="closeBookmarks" aria-label="Close bookmarks">×</button>
+      </div>
+      <div class="history-toolbar">
+        <input id="bookmarkSearch" class="field-control" placeholder="Search bookmarks" aria-label="Search bookmarks">
+        <span class="bookmark-total" id="bookmarkTotal"></span>
+      </div>
+      <div id="bookmarksManagerList" class="history-list"></div>
+      <div class="panel-footer"><span>Saved locally on this device</span><span>Use ☆ in the address bar to save a page</span></div>
     </section>
   </div>
 

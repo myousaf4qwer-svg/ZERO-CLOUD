@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://myousaf4qwer-svg.github.io/ZERO-CLOUD/sitemap.xml
